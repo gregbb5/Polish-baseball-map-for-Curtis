@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map of Polish Baseball for Curtis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rzeczowy, federacyjny — jak oficjalna mapa ligi w programie meczowym
+   IDEA: tablica w biurze związku z mapą Polski i pinezkami klubów
+   PICTURE: duża mapa Polski z miastami; ring = młodzież, kropka = seniorzy
+   COLOUR and TYPE: biel, czerwień PL dla Dywizji 1 PLB, łupek dla D2, zieleń boiska dla młodzieży; Barlow Condensed + Barlow
+   LAYOUT: tytuł, pasek warstw, mapa + panel miasta obok, lista miast pod spodem */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11161a);--ink:light-dark(#141414,#eef1f3);--mut:light-dark(#5d6670,#9aa5ae);--line:light-dark(#dfe3e6,#2a3238);--sea:light-dark(#e4eef3,#17222a);--land:light-dark(#fbfaf6,#1d262d);--edge:light-dark(#9fb0ba,#4d5d68);--d1:#c8102e;--d2:#2e6f8e;--yt:#1f9254;--yp:#5bb381;--nt:#e09b00;--cl:#7b3fb3;--ap:#4a5560;--panel:light-dark(#f4f6f7,#182027)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--d2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 0 10px}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;color:var(--mut);max-width:68ch}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:15px}
+.stats b{font-family:"Barlow Condensed";font-size:26px;margin-right:4px}
+</style>
+<header class="wrap">
+  <h1 data-i="h1"></h1>
+  <p data-i="lead"></p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<style>
+.layers{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.layers .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lang{margin-left:auto;display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}.lang button{min-height:40px;min-width:48px;border:0;background:none;cursor:pointer;font-weight:600}.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-weight:500;font-size:15px;user-select:none}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip .sw{width:18px;height:18px;border-radius:50%;border:3px solid var(--c);background:transparent;flex:none}
+.chip.dot .sw{background:var(--c)}.chip.star .sw{border:0;background:var(--c);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.chip.dia .sw{border:0;background:var(--c);border-radius:2px;transform:rotate(45deg) scale(.8)}.chip.plane .sw{border:0;background:var(--c);border-radius:4px}
+.cl .evd{color:var(--cl)}.ylg b{color:var(--ink);font-weight:600}.rgs h3{font-size:22px;margin:14px 0 6px}.rgr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.rgr .tag{flex:none}.rg .tag{display:inline-block;margin-top:8px}.rgl{margin-top:8px;font-size:14px;color:var(--mut)}#map .apt{font-size:11px;font-weight:700;fill:var(--ap)}
+.ev .evi{margin-top:8px;font-weight:500}.ev .evd{display:block;font-size:13px;font-weight:700;color:var(--nt)}.chip.dots .sw{border-style:dotted}
+.chip:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
+.chip:has(input:not(:checked)){opacity:.55}
+.chip:has(input:focus-visible){outline:3px solid var(--d2);outline-offset:2px}
+.grp{font-size:13px;color:var(--mut);margin:0 2px 0 8px}
+.lnk{background:none;border:0;color:var(--d2);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px;font-size:15px}
+</style>
+<nav class="layers" aria-label="Layers"><div class="wrap" id="layers"></div></nav>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;padding-top:18px;padding-bottom:24px;align-items:start}
+.mapbox{background:var(--sea);border-radius:14px;padding:10px;position:relative}
+#map{width:100%;height:auto;display:block}
+#map .land{fill:var(--land);stroke:var(--edge);stroke-width:1.4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#map{touch-action:manipulation;-webkit-user-select:none;user-select:none}#map.zoomed{cursor:grab}
+.mapbox{overflow:hidden}
+.zb{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.zb button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:600;line-height:1;cursor:pointer;box-shadow:0 1px 3px #0002}
+.zb button#zreset{font-size:15px}
+.zh{font-size:13px;color:var(--mut);margin:6px 2px 0;display:none}@media(pointer:coarse){.zh{display:block}}
+#map .city{cursor:pointer}
+#map .city:focus{outline:none}
+#map .city:focus-visible .hit{stroke:var(--d2);stroke-width:3}
+#map .hit{fill:transparent}
+#map text{font:600 13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#map .sel text{font-weight:700;font-size:15px}
+#map .leader{stroke:var(--mut);stroke-width:1}
+#map .cnt{font-size:10px;fill:#fff;stroke:none;font-weight:700}
+.panel{background:var(--panel);border-radius:14px;padding:20px;position:sticky;top:76px}
+.panel h2{font-size:32px}
+.panel .reg{color:var(--mut);font-size:14px;margin-top:2px}
+.club{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.club h3{font-size:22px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;color:#fff;background:var(--c);white-space:nowrap}
+.tag.off{background:transparent;color:var(--mut);border:1px dashed var(--line)}
+.panel .empty{color:var(--mut)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend svg{vertical-align:-4px;margin-right:4px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+</style>
+<section class="wrap main">
+  <div>
+    <div class="mapbox">
+      <svg id="map" viewBox="-10 -10 685 650" role="img" aria-label="Map of Poland">
+        <g id="vp"><path class="land" d="M322,569L322,567L322,565L321,560L321,560L320,558L320,557L319,553L319,553L318,552L317,552L316,553L315,553L314,552L313,551L312,550L312,550L310,550L309,549L308,548L308,545L306,542L305,539L305,536L307,534L305,533L305,532L305,531L305,529L304,528L302,530L300,530L296,527L293,526L291,527L291,527L291,527L291,527L289,529L289,529L287,528L287,527L287,526L286,525L285,524L284,524L283,524L281,522L280,521L277,521L276,520L276,518L273,515L272,515L271,515L271,517L271,517L272,517L272,517L273,518L273,519L272,519L270,520L268,520L267,520L265,522L263,523L261,522L257,518L256,517L255,516L255,515L255,514L254,513L253,512L253,512L253,511L254,510L254,510L254,510L253,510L252,509L251,509L250,509L250,509L249,509L248,509L245,505L245,504L245,503L246,503L249,503L250,502L253,500L254,499L255,498L254,496L253,495L253,494L253,493L254,491L254,491L254,491L254,491L254,490L253,489L252,488L252,488L251,488L251,489L251,490L249,492L248,493L246,494L241,493L238,493L236,495L236,495L235,496L235,495L235,495L234,493L233,492L231,492L231,494L230,494L230,493L229,491L229,490L229,490L229,489L229,489L228,489L230,488L228,488L226,488L224,487L222,486L221,485L221,484L220,483L220,482L220,482L220,481L218,482L217,482L216,481L215,480L214,480L208,478L206,478L205,478L204,476L202,476L201,477L201,479L203,482L203,483L204,486L204,488L205,489L207,490L208,491L209,493L209,495L210,496L210,498L209,499L209,498L208,497L208,497L207,496L207,496L206,497L206,498L206,498L206,498L205,498L204,498L203,498L202,500L202,500L201,501L200,501L199,501L198,501L196,502L195,504L195,505L194,506L192,507L191,510L188,510L185,509L183,507L182,505L182,504L181,501L180,499L178,497L178,495L177,494L175,491L174,490L173,489L170,488L169,486L169,485L169,484L169,483L168,483L168,482L165,482L164,483L164,483L164,483L163,482L162,482L162,479L160,479L159,477L160,476L161,476L161,476L160,474L161,474L161,474L162,474L163,473L164,472L165,471L165,470L166,470L168,470L169,470L169,469L171,468L171,467L171,467L171,467L171,466L171,466L172,465L172,465L172,464L171,464L173,463L173,461L168,455L166,454L164,453L162,453L161,454L160,455L160,456L159,457L158,457L157,457L155,455L153,455L149,459L146,459L146,459L146,458L146,458L146,458L147,457L147,456L147,455L146,453L146,452L145,451L144,451L140,452L138,452L138,452L135,447L135,446L134,445L133,445L128,446L127,446L127,446L126,444L125,444L113,440L110,440L110,440L109,442L109,442L108,442L107,441L107,440L107,439L107,438L107,436L106,436L105,435L103,434L103,433L102,431L101,430L101,428L102,426L102,425L102,424L101,423L100,422L96,422L96,420L95,419L95,418L94,419L93,420L93,421L92,422L91,421L91,420L90,419L87,419L86,417L86,418L85,419L85,419L84,419L84,420L84,420L83,420L83,421L85,422L85,424L86,427L85,427L85,428L85,428L85,429L85,429L85,429L85,433L85,434L78,433L75,434L74,434L74,432L75,430L77,428L80,420L83,413L83,412L83,410L83,409L84,408L84,408L85,407L85,406L85,403L85,401L86,398L87,396L87,396L87,395L87,392L86,390L85,389L83,387L83,386L83,384L83,380L82,377L83,376L82,375L81,373L80,373L79,372L76,371L75,370L73,369L69,368L68,366L68,365L68,365L68,363L69,361L70,359L70,356L69,354L68,352L66,349L64,348L64,345L63,343L62,341L61,341L60,339L60,337L61,335L64,332L66,330L66,328L67,326L67,320L68,319L69,317L69,316L69,315L70,314L70,313L71,312L67,309L66,307L67,305L68,303L68,302L67,300L67,300L68,298L68,296L67,294L65,294L64,293L62,292L60,290L60,289L59,286L58,281L57,277L61,275L62,272L63,270L63,269L62,268L62,265L64,262L62,260L62,260L58,256L54,255L53,252L51,251L51,251L49,247L48,246L41,241L39,240L37,238L36,237L35,237L34,237L33,236L32,234L33,233L34,232L34,230L34,229L33,225L33,224L33,224L36,221L40,219L43,217L45,215L46,213L46,212L48,206L48,205L48,204L47,202L48,201L48,199L49,198L49,198L50,197L51,194L50,194L50,193L49,192L49,192L49,191L49,189L49,188L48,186L47,180L46,175L45,173L44,171L43,169L42,167L42,164L42,161L42,160L41,156L40,154L41,152L41,149L41,149L42,149L43,148L43,147L42,147L42,146L43,146L42,146L42,145L42,145L43,145L44,146L44,146L45,148L46,149L48,149L49,151L50,151L52,152L56,153L57,154L58,155L60,159L60,160L61,159L61,158L61,157L62,156L63,156L62,155L62,155L63,154L62,154L60,154L60,154L58,149L58,147L60,143L60,143L61,143L62,143L63,143L62,140L62,138L63,136L63,134L63,134L62,136L62,136L60,138L61,139L60,138L60,138L60,138L59,137L60,137L60,136L60,136L60,134L58,133L51,133L50,132L51,130L51,129L51,129L50,130L50,130L49,130L48,130L48,130L47,130L47,131L46,132L48,132L49,132L50,133L50,134L49,135L48,135L48,135L46,136L45,136L44,136L44,137L45,137L45,138L44,138L44,138L43,137L42,137L41,136L38,132L37,132L37,132L36,130L35,129L36,129L36,128L37,126L38,126L39,127L41,127L47,128L49,127L52,126L56,123L72,116L86,113L103,106L115,103L127,100L139,95L149,93L155,91L155,92L152,93L153,94L158,93L158,93L158,93L158,92L161,92L161,91L161,91L160,91L161,90L159,90L156,91L158,90L160,88L164,84L164,85L162,86L162,87L162,87L163,87L164,86L165,85L167,85L168,84L167,82L166,82L166,83L165,84L167,79L174,71L174,71L174,72L175,72L176,72L176,71L177,70L177,70L176,70L175,71L176,68L178,66L182,64L195,62L200,60L203,60L205,59L211,53L230,45L253,41L263,37L280,36L290,36L291,36L294,38L295,38L296,39L317,51L321,55L321,56L322,58L322,59L321,60L320,59L320,59L320,58L319,57L318,55L317,54L314,49L313,49L311,49L311,49L310,48L308,47L305,45L301,43L300,42L298,41L298,41L297,41L297,41L296,44L296,45L296,46L296,47L298,47L298,48L299,49L300,51L300,52L299,52L299,53L300,54L300,56L300,56L302,56L303,55L302,57L303,58L304,59L305,64L306,65L305,67L305,71L306,75L307,76L308,77L310,78L310,78L311,78L312,79L313,79L314,80L315,81L325,84L327,85L329,84L330,84L330,85L332,85L355,82L360,79L363,79L365,78L369,74L370,74L371,75L374,76L379,76L391,77L415,78L433,79L451,80L473,81L500,82L517,83L534,84L548,85L560,85L564,84L565,83L567,80L567,80L568,79L570,80L573,81L574,82L575,81L576,81L577,82L577,83L577,84L578,84L578,85L580,85L581,85L581,86L580,88L580,89L581,90L583,90L584,90L586,89L587,90L590,93L593,94L598,96L599,97L600,98L601,99L602,101L602,102L603,102L604,102L605,103L606,104L607,106L607,108L608,110L609,115L609,117L608,119L607,119L607,120L607,120L607,121L607,122L607,123L608,123L608,124L609,124L608,125L608,126L608,129L609,131L610,133L610,136L611,141L611,143L613,145L613,152L615,158L620,174L623,180L624,183L627,193L628,195L629,197L629,198L630,200L631,201L632,202L633,203L633,204L633,207L633,208L632,209L631,211L631,213L632,214L634,217L634,218L634,219L634,220L634,221L635,224L635,224L634,225L634,226L634,227L634,228L634,229L634,229L634,230L635,242L635,245L634,250L632,252L624,258L613,261L608,264L602,269L595,280L592,283L591,285L588,291L589,291L589,291L590,291L590,292L590,294L590,296L591,296L596,298L597,297L597,298L601,299L603,300L603,300L602,301L602,301L603,301L604,301L605,302L605,302L606,301L606,301L607,302L607,302L608,301L609,302L608,303L608,304L610,307L611,308L614,307L615,308L615,309L616,310L616,310L617,311L617,311L618,312L618,313L618,315L619,319L620,320L619,321L618,322L617,325L617,327L617,330L616,331L616,331L617,331L617,331L617,332L616,332L616,334L615,335L616,337L617,339L616,341L615,342L614,343L613,344L613,345L612,346L612,348L612,349L613,349L613,350L612,350L612,351L612,351L613,352L613,352L612,353L612,354L611,354L611,354L612,355L612,356L611,359L612,360L612,362L614,364L613,364L613,364L613,366L615,366L615,366L616,368L616,368L616,370L617,371L618,371L619,372L618,374L618,374L621,378L621,379L621,379L620,380L620,381L620,383L619,383L618,384L617,386L617,387L617,389L618,390L619,390L621,390L624,398L625,400L629,402L631,405L632,406L631,406L631,407L632,409L633,412L634,413L635,417L635,418L634,419L635,419L636,420L636,420L637,421L637,422L637,423L638,424L638,426L643,430L648,433L649,434L648,436L646,436L644,436L643,437L641,436L639,436L638,437L637,439L637,441L638,442L640,443L641,443L641,443L641,445L642,447L643,448L645,448L644,451L645,453L646,456L646,457L645,459L646,464L646,465L646,465L646,466L646,467L644,468L640,470L640,471L640,473L640,475L640,476L639,479L635,480L624,481L622,481L621,482L620,483L620,484L619,487L619,487L618,488L613,494L611,495L608,498L605,500L591,516L589,519L587,521L585,524L578,534L575,537L575,538L574,540L574,540L574,541L572,541L572,542L571,543L568,550L566,551L566,551L564,552L564,552L563,553L562,556L558,563L556,567L557,570L558,572L558,576L558,577L558,578L559,579L561,580L561,581L561,583L562,592L562,593L561,596L560,600L559,602L559,603L559,604L559,604L560,603L561,603L561,604L563,605L565,608L566,608L568,610L569,611L569,612L569,614L569,615L569,616L570,618L570,618L570,619L569,620L568,620L567,618L566,618L565,617L564,616L563,615L562,615L561,616L559,615L558,615L556,615L555,614L552,611L551,611L550,612L548,611L543,611L541,610L538,607L536,606L533,606L530,606L529,605L529,605L530,604L530,603L529,602L528,602L527,602L526,602L526,602L524,601L519,600L517,598L517,595L516,592L515,589L512,586L509,585L507,582L506,582L504,582L503,583L502,584L502,585L501,584L499,580L498,579L497,579L496,579L496,579L495,579L494,578L493,577L492,577L488,577L487,578L486,578L485,578L482,579L482,579L476,577L472,575L471,575L470,575L468,578L467,580L466,580L465,579L464,578L463,577L462,577L459,578L459,578L457,580L458,581L459,581L460,583L460,584L459,584L457,584L456,584L455,586L453,589L452,590L450,591L449,590L448,590L447,588L446,587L445,587L444,587L443,587L441,586L436,580L435,579L433,580L431,580L431,580L430,580L429,581L429,582L427,582L426,582L421,579L420,580L420,581L416,581L414,580L413,580L412,581L412,582L412,582L412,584L411,585L411,586L406,586L405,587L404,588L404,589L402,589L402,589L402,589L400,592L400,593L400,594L399,595L398,599L398,601L397,602L395,601L391,598L390,597L388,597L387,598L385,599L385,600L383,601L380,601L379,600L378,599L378,598L381,594L381,593L381,593L382,593L382,592L382,592L381,592L381,591L381,591L380,591L380,590L380,590L380,589L381,589L380,584L380,582L379,580L379,580L377,581L375,581L374,581L371,579L371,578L371,577L371,576L371,575L369,575L367,575L366,574L366,573L365,570L364,565L363,563L362,562L361,562L360,560L360,559L359,559L359,559L359,560L353,566L353,567L352,567L351,567L349,567L348,567L347,568L346,569L345,570L345,573L345,574L345,574L345,574L345,575L345,575L344,575L344,575L343,577L343,579L343,579L341,580L339,580L339,580L338,580L337,579L336,579L335,579L332,581L331,581L330,581L329,580L330,576L330,575L329,573L329,572L330,570L328,569L322,569Z"/></g>
+        <g id="pins"></g>
+      </svg>
+      <div class="zb"><button type="button" id="zin" data-ia="zIn">+</button><button type="button" id="zout" data-ia="zOut">−</button><button type="button" id="zreset" data-ia="zReset">⤢</button></div>
+    </div>
+    <p class="zh" data-i="zHint"></p>
+    <div id="rgs" class="rgs"></div>
+    <div class="legend">
+      <span><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="var(--d1)"/></svg><span data-i="D1"></span></span>
+      <span><svg width="18" height="18"><circle cx="9" cy="9" r="6" fill="var(--d2)"/></svg><span data-i="D2"></span></span>
+      <span><svg width="18" height="18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="var(--yt)" stroke-width="3"/></svg><span data-i="YB"></span></span>
+      <span><svg width="18" height="18"><path transform="translate(9,10)" d="M0,-9L2.6,-3.1L9,-2.8L4.1,1.3L5.6,7.6L0,4.2L-5.6,7.6L-4.1,1.3L-9,-2.8L-2.6,-3.1Z" fill="var(--nt)"/></svg><span data-i="NT"></span></span>
+      <span><svg width="18" height="18"><rect x="4" y="4" width="10" height="10" transform="rotate(45 9 9)" fill="var(--cl)"/></svg><span data-i="CL"></span></span>
+      <span><svg width="18" height="18"><rect x="4" y="4" width="10" height="10" transform="rotate(45 9 9)" fill="none" stroke="var(--cl)" stroke-width="2"/></svg><span data-i="clAlt"></span></span>
+      <span><svg width="18" height="18"><rect x="1" y="1" width="16" height="16" rx="4" fill="var(--ap)"/></svg><span data-i="AP"></span></span>
+      <span><svg width="18" height="18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="var(--yp)" stroke-width="3" stroke-dasharray="1.5 2.5" stroke-linecap="round"/></svg><span data-i="YP"></span></span>
+    </div>
+    <div class="legend ylg"><b data-i="yH"></b><span><svg width="18" height="18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="#0b6b3a" stroke-width="3.5"/></svg><span data-i="y10"></span></span><span><svg width="18" height="18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="#1f9254" stroke-width="3.5"/></svg><span data-i="y5"></span></span><span><svg width="18" height="18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="#5bb381" stroke-width="3.5"/></svg><span data-i="y2"></span></span><span><svg width="18" height="18"><circle cx="9" cy="9" r="6.5" fill="none" stroke="#97cdb0" stroke-width="3.5"/></svg><span data-i="y0"></span></span></div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</section>
+
+<style>
+.list{padding:8px 0 40px}
+.list h2{font-size:30px;margin-bottom:10px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.tools input{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;flex:1 1 240px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:9px 10px 9px 0;vertical-align:top}
+td .tags{margin-top:0}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--panel)}
+.src{font-size:13px;color:var(--mut);margin-top:16px;max-width:80ch}
+details{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+textarea{width:100%;min-height:260px;font:13px/1.45 ui-monospace,Consolas,monospace;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;margin:8px 8px 0 0}
+.btn.ghost{background:transparent;color:var(--ink)}
+#msg{font-size:14px;margin-left:4px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style>
+<section class="wrap list">
+  <h2 data-i="listH"></h2>
+  <div class="tools"><input id="q" type="search"></div>
+  <table class="stack"><thead><tr><th data-i="thCity"></th><th data-i="thReg"></th><th data-i="thClub"></th><th data-i="thTeams"></th></tr></thead><tbody id="tb"></tbody></table>
+  <p class="src" data-i="src"></p>
+  <details>
+    <summary data-i="edit"></summary>
+    <p class="src" style="margin-top:6px" data-i="editNote"></p>
+    <textarea id="ed" spellcheck="false" aria-label="JSON"></textarea>
+    <button class="btn" id="apply" type="button" data-i="apply"></button><button class="btn ghost" id="reset" type="button" data-i="reset"></button><button class="btn ghost" id="copy" type="button" data-i="copy"></button><span id="msg" role="status"></span>
+  </details>
+</section>
+
+<script>
+{
+const T={
+ en:{h1:'Map of Polish Baseball for Curtis',lead:'Baseball clubs with senior teams in Polska Liga Baseballu 2026 and with youth teams. Switch layers on and off, click a city to see its teams.',
+  D1:'Dywizja 1 PLB',D2:'Dywizja 2 PLB',YB:'Youth Team',YP:'Youth Practice Team',NT:'National Team camps',gN:'National Team',evH:'National Team camps',CL:'Potential training clinics',yH:'Years in youth competition (Polish Championships / Little League Polska)',yC:'in competition',trS:'Youth training since',trA:'Youth training for about',trY:'years',y10:'over 10 years',y5:'5–10 years',y2:'2–5 years',y0:'up to 2 years',yWD:'Well developed',yDV:'Developing',yNA:'length not set',rgH:'Clinic regions',rgCity:'Clinic region',rgN:'North – Władysławowo',rgC:'Central – Warszawa',rgS:'South – Żory',rgW:'West – Wrocław or Miejska Górka',zIn:'Zoom in',zOut:'Zoom out',zReset:'Reset view',zHint:'Pinch with two fingers to zoom the map',AP:'Airports',gO:'Planning',clH:'Potential training clinic',clAlt:'alternative venue: Wrocław or Miejska Górka',apT:'Airport',
+  gS:'Seniors',gY:'Youth',onlyS:'seniors only',onlyY:'youth only',all:'show all',
+  sCities:'cities on the map',sD1:'teams in Dywizja 1 PLB',sD2:'in Dywizja 2 PLB',sY:'clubs with youth',sN:'National Team camps planned',sC:'potential clinic venues',
+  reg:'voivodeship',none:'No team from this city is in the layers switched on.',pick:'Click a city on the map.',teams:'teams',
+  listH:'Cities and teams',search:'Search city or club…',thCity:'City',thReg:'Voivodeship',thClub:'Club',thTeams:'Teams',noRes:'No results for the selected layers.',
+  src:'Sources: Polish Baseball and Softball Federation (PZBall), season 2026, as of 6 Dec 2026. Youth Team = a club whose youth team competes in the Polish Youth Championships or Little League Polska; the shade shows how many years it has competed. Youth Practice Team = a club developing a youth or children’s training group that does not yet compete.',
+  edit:'Edit map data',editNote:'Each entry is a city with its clubs and team types (D1, D2, YB, YP); National Team camps are listed under “ev”. Changes are saved in this browser only — to publish them for everyone, send them to the map’s author.',
+  apply:'Apply',reset:'Restore original',copy:'Copy data',ok:'Applied.',err:'Error in data — check commas and quotes.',rst:'Original data restored.',cp:'Copied.',sel:'Selected — copy with Ctrl+C.'},
+ pl:{h1:'Mapa polskiego baseballu dla Curtisa',lead:'Kluby baseballowe z drużynami seniorskimi w Polskiej Lidze Baseballu 2026 oraz z drużynami młodzieżowymi. Włączaj i wyłączaj warstwy, kliknij miasto, żeby zobaczyć jego drużyny.',
+  D1:'Dywizja 1 PLB',D2:'Dywizja 2 PLB',YB:'Drużyna młodzieżowa',YP:'Grupa treningowa młodzieży',NT:'Akcje szkoleniowe kadry',gN:'Kadra',evH:'Akcje szkoleniowe kadry',CL:'Potencjalne kliniki treningowe',yH:'Staż w rozgrywkach młodzieżowych (Mistrzostwa Polski / Little League Polska)',yC:'w rozgrywkach',trS:'Szkolenie młodzieży od',trA:'Szkolenie młodzieży od około',trY:'lat',y10:'ponad 10 lat',y5:'5–10 lat',y2:'2–5 lat',y0:'do 2 lat',yWD:'Rozwinięty',yDV:'Rozwijający się',yNA:'staż nieustalony',rgH:'Regiony klinik',rgCity:'Region kliniki',rgN:'Północ – Władysławowo',rgC:'Centrum – Warszawa',rgS:'Południe – Żory',rgW:'Zachód – Wrocław lub Miejska Górka',zIn:'Przybliż',zOut:'Oddal',zReset:'Widok całej mapy',zHint:'Rozsuń dwa palce, aby przybliżyć mapę',AP:'Lotniska',gO:'Planowanie',clH:'Potencjalna klinika treningowa',clAlt:'lokalizacja alternatywna: Wrocław lub Miejska Górka',apT:'Lotnisko',
+  gS:'Seniorzy',gY:'Młodzież',onlyS:'tylko seniorzy',onlyY:'tylko młodzież',all:'wszystko',
+  sCities:'miast na mapie',sD1:'drużyn w Dywizji 1 PLB',sD2:'w Dywizji 2 PLB',sY:'klubów z młodzieżą',sN:'zaplanowane akcje kadry',sC:'potencjalne miejsca klinik',
+  reg:'województwo',none:'Żadna drużyna z tego miasta nie należy do włączonych warstw.',pick:'Kliknij miasto na mapie.',teams:'drużyn',
+  listH:'Miasta i drużyny',search:'Szukaj miasta lub klubu…',thCity:'Miasto',thReg:'Województwo',thClub:'Klub',thTeams:'Drużyny',noRes:'Brak wyników dla wybranych warstw.',
+  src:'Źródła: Polski Związek Baseballu i Softballu, sezon 2026, stan na 6.12.2026. Drużyna młodzieżowa = klub, którego drużyna gra w Mistrzostwach Polski lub Little League Polska; odcień pokazuje staż w tych rozgrywkach. Grupa treningowa = klub rozwijający grupę młodzieżową lub dziecięcą, która jeszcze nie startuje w rozgrywkach.',
+  edit:'Edytuj dane mapy',editNote:'Każdy wpis to miasto z listą klubów i rodzajów drużyn (D1, D2, YB, YP); akcje kadry w polu „ev”. Zmiany zapisują się tylko w tej przeglądarce — aby trafiły do wszystkich, przekaż je autorowi mapy.',
+  apply:'Zastosuj',reset:'Przywróć oryginał',copy:'Kopiuj dane',ok:'Zastosowano.',err:'Błąd w danych — sprawdź przecinki i cudzysłowy.',rst:'Przywrócono dane oryginalne.',cp:'Skopiowano.',sel:'Zaznaczono — skopiuj Ctrl+C.'}
+};
+const CATS={D1:{c:'--d1',g:'s'},D2:{c:'--d2',g:'s'},YB:{c:'--yt',g:'y'},YP:{c:'--yp',g:'y'},NT:{c:'--nt',g:'n'},CL:{c:'--cl',g:'o'},AP:{c:'--ap',g:'o'}};
+const YT={'10':{k:'y10',c:'#0b6b3a',w:1},'5':{k:'y5',c:'#1f9254',w:1},'2':{k:'y2',c:'#5bb381',w:0},'0':{k:'y0',c:'#97cdb0',w:0}};
+const yTag=k=>{if(!k.t.some(x=>x==='YB'||x==='YP')||!(on.YB&&k.t.includes('YB')||on.YP&&k.t.includes('YP')))return'';const y=YT[k.y];const tr=k.tr?`<span class="tag" style="--c:var(--yp)">${k.tr[0]==='~'?t('trA')+' '+esc(k.tr.slice(1))+' '+t('trY'):t('trS')+' '+esc(k.tr)}</span>`:'';return (y?`<span class="tag" style="--c:${y.c}">${t(y.w?'yWD':'yDV')} · ${t(y.k)} ${t('yC')}</span>`:k.t.includes('YB')?`<span class="tag off">${t('yNA')}</span>`:'')+tr};
+const CLD='29.01–10.02.2027';
+const RG={N:{h:'Władysławowo',c:'#1f7fb8'},C:{h:'Warszawa',c:'#e0721d'},S:{h:'Żory',c:'#7b3fb3'},W:{h:'Wrocław',c:'#3f9a8a'}};
+const AIR=[{c:'WAW',m:'Warszawa',lat:52.166,lon:20.967,l:[12,14,'start']},{c:'GDN',m:'Gdańsk',lat:54.378,lon:18.466,l:[-12,4,'end']},{c:'WRO',m:'Wrocław',lat:51.103,lon:16.886,l:[-12,4,'end']},{c:'KTW',m:'Katowice',lat:50.474,lon:19.080,l:[12,-8,'start']},{c:'KRK',m:'Kraków',lat:50.078,lon:19.785,l:[0,-12,'middle']},{c:'POZ',m:'Poznań',lat:52.421,lon:16.826,l:[-12,4,'end']}];
+const ORIG=[
+ {m:'Władysławowo',r:'N',w:'pomorskie',lat:54.79,lon:18.41,l:[-16,5,'end'],cl:1,k:[{n:'Piraci Władysławowo',t:['D1','YP'],tr:'2018'}],ev:[{en:'Poland U23 National Team – training camp & tournament',pl:'Zgrupowanie/Turniej Reprezentacji Polski U23',d:'5–9.08.2027'}]},
+ {m:'Gdańsk',r:'N',w:'pomorskie',lat:54.35,lon:18.65,l:[14,5,'start'],k:[{n:'Mariners Gdańsk',t:['D2','YP']}]},
+ {m:'Osielsko',r:'N',w:'kujawsko-pomorskie',lat:53.18,lon:18.07,l:[-14,5,'end'],k:[{n:'Dęby Osielsko',t:['D1','YP']}]},
+ {m:'Szczecin',r:'N',w:'zachodniopomorskie',lat:53.43,lon:14.55,l:[12,5,'start'],k:[{n:'Titans Szczecin',t:['D2']}]},
+ {m:'Białystok',r:'C',w:'podlaskie',lat:53.13,lon:23.16,l:[0,-14,'middle'],k:[{n:'Lisy Białystok',t:['D2']}]},
+ {m:'Poznań',r:'N',w:'wielkopolskie',lat:52.41,lon:16.93,l:[0,-16,'middle'],k:[{n:'Goats Poznań',t:['D2','YP'],tr:'~2'}]},
+ {m:'Kutno',r:'C',w:'łódzkie',lat:52.23,lon:19.36,l:[14,-4,'start'],k:[{n:'Stal Kutno',t:['D1','YB'],y:'10'}]},
+ {m:'Warszawa',r:'C',w:'mazowieckie',lat:52.23,lon:21.01,l:[16,-6,'start'],cl:1,co:[-1,-23],k:[{n:'Centaury Warszawa',t:['D1','YB'],y:'10'},{n:'Warsaw Dragons',t:['D1']},{n:'Warsaw Sparks',t:['D2']}]},
+ {m:'Brwinów',r:'C',w:'mazowieckie',lat:52.14,lon:20.72,l:[-12,16,'end'],k:[{n:'Borsuki Brwinów',t:['YP']}]},
+ {m:'Zielona Góra',r:'W',w:'lubuskie',lat:51.94,lon:15.51,l:[0,-14,'middle'],k:[{n:'Giganci Zielona Góra',t:['D2']}]},
+ {m:'Miejska Górka',r:'W',w:'wielkopolskie',lat:51.65,lon:16.96,l:[12,5,'start'],cl:2,k:[{n:'Demony Miejska Górka',t:['D2']}]},
+ {m:'Łódź',r:'C',w:'łódzkie',lat:51.76,lon:19.46,l:[14,6,'start'],k:[{n:'Falcons Łódź',t:['D2','YP'],tr:'~2'}]},
+ {m:'Wrocław',r:'W',w:'dolnośląskie',lat:51.11,lon:17.03,l:[0,24,'middle'],cl:2,k:[{n:'Barons Wrocław',t:['D1']},{n:'KS Baseball Wrocław',t:['YB'],y:'10'}],ev:[{en:'Poland Senior National Team – training camp & tournament',pl:'Zgrupowanie/Turniej Reprezentacji Polski Seniorów',d:'29.07–1.08.2027'}]},
+ {m:'Opole',r:'W',w:'opolskie',lat:50.67,lon:17.93,l:[0,-14,'middle'],k:[{n:'Wizards Opole',t:['D2']}]},
+ {m:'Katowice',r:'S',w:'śląskie',lat:50.26,lon:19.02,l:[14,-6,'start'],k:[{n:'Rawa Katowice',t:['D1','YB'],y:'5'}]},
+ {m:'Rybnik',r:'S',w:'śląskie',lat:50.10,lon:18.55,l:[-14,-6,'end'],k:[{n:'Silesia Rybnik',t:['D1','YB'],y:'10'}]},
+ {m:'Żory',r:'S',w:'śląskie',lat:50.04,lon:18.70,l:[4,24,'middle'],cl:1,k:[{n:'Gepardy Żory',t:['D1','YB'],y:'10'}]},
+ {m:'Kraków',r:'S',w:'małopolskie',lat:50.06,lon:19.94,l:[14,5,'start'],k:[{n:'Kraków Kings',t:['D1','YP'],tr:'~2'}]},
+ {m:'Rzeszów',r:'S',w:'podkarpackie',lat:50.04,lon:22.00,l:[0,-14,'middle'],k:[{n:'Bizony Rzeszów',t:['D2']}]}
+];
+const KEY='mapa-klubow-v9';
+let data=ORIG,on={D1:1,D2:1,YB:1,YP:1,NT:1,CL:1,AP:1},sel='Władysławowo',q='',L='en';
+try{const s=localStorage.getItem(KEY);if(s)data=JSON.parse(s);const l=localStorage.getItem(KEY+'-lang');if(l==='pl'||l==='en')L=l}catch(e){}
+const t=k=>T[L][k]??k;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
+const K=Math.cos(52*Math.PI/180),P0=(lat,lon)=>[(lon-13.6)*K*100,(55.2-lat)*100];
+const Z={s:1,x:0,y:0};
+const P=(lat,lon)=>{const[a,b]=P0(lat,lon);return[+(a*Z.s+Z.x).toFixed(1),+(b*Z.s+Z.y).toFixed(1)]};
+const has=(c,x)=>c.k.some(k=>k.t.includes(x));
+const hasEv=c=>on.NT&&(c.ev||[]).length>0;
+const hasCl=c=>on.CL&&c.cl>0;
+const vis=c=>hasEv(c)||hasCl(c)||c.k.some(k=>k.t.some(x=>on[x]));
+const evName=e=>L==='pl'?e.pl:e.en;
+const tag=x=>`<span class="tag${on[x]?'':' off'}" style="--c:var(${CATS[x]?.c||'--mut'})">${esc(t(x))}</span>`;
+
+function statics(){
+  document.documentElement.lang=L;document.title=L==='en'?'Map of Polish Baseball for Curtis':'Mapa polskiego baseballu dla Curtisa';
+  for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);
+  for(const e of document.querySelectorAll('[data-ia]'))e.setAttribute('aria-label',t(e.dataset.ia)),e.title=t(e.dataset.ia);
+  const qi=document.getElementById('q');qi.placeholder=t('search');qi.setAttribute('aria-label',t('search'));
+}
+function layers(){
+  const chip=(x,cls)=>`<label class="chip ${cls}" style="--c:var(${CATS[x].c})"><input type="checkbox" data-t="${x}" ${on[x]?'checked':''}><span class="sw"></span>${esc(t(x))}</label>`;
+  document.getElementById('layers').innerHTML=`<span class="grp">${t('gS')}</span>${chip('D1','dot')}${chip('D2','dot')}<span class="grp">${t('gY')}</span>${chip('YB','')}${chip('YP','dots')}<span class="grp">${t('gN')}</span>${chip('NT','star')}<span class="grp">${t('gO')}</span>${chip('CL','dia')}${chip('AP','plane')}<button class="lnk" data-all="s">${t('onlyS')}</button><button class="lnk" data-all="y">${t('onlyY')}</button><button class="lnk" data-all="a">${t('all')}</button><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" aria-pressed="${L==='en'}">EN</button><button type="button" data-l="pl" aria-pressed="${L==='pl'}">PL</button></div>`;
+}
+function rlines(){
+  if(!on.CL)return'';
+  return data.filter(c=>c.r&&RG[c.r]&&vis(c)).map(c=>{const h=data.find(d=>d.m===RG[c.r].h);if(!h||h===c)return'';const[a,b]=P(c.lat,c.lon),[x,y]=P(h.lat,h.lon);return `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${RG[c.r].c}" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>`}).join('');
+}
+function pins(){
+  document.getElementById('pins').innerHTML=rlines()+data.map(c=>{
+    if(!vis(c))return'';
+    const [x,y]=P(c.lat,c.lon),[dx,dy,a]=c.l||[12,5,'start'];
+    const sen=on.D1&&has(c,'D1')?'--d1':on.D2&&has(c,'D2')?'--d2':null;
+    const yb=on.YB&&has(c,'YB'),yp=on.YP&&has(c,'YP');
+    const ys=c.k.filter(k=>(on.YB&&k.t.includes('YB'))||(on.YP&&k.t.includes('YP'))).map(k=>k.y).filter(v=>YT[v]).sort((a,b)=>b-a)[0];
+    const yc=ys?YT[ys].c:null;
+    const n=c.k.reduce((s,k)=>s+k.t.filter(x=>on[x]).length,0)+(hasEv(c)?c.ev.length:0)+(hasCl(c)?1:0);
+    let g='';
+    if(yb)g+=`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${yc||'var(--yt)'}" stroke-width="${ys==='10'?4.5:3.5}"/>`;
+    if(yp&&!yb)g+=`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${yc||'var(--yp)'}" stroke-width="3" stroke-dasharray="1.5 3" stroke-linecap="round"/>`;
+    const [cx,cy]=c.co?[x+c.co[0],y+c.co[1]]:[x-12.5,y+10.5];
+    if(hasCl(c))g+=`<rect x="${cx-5.5}" y="${cy-5.5}" width="11" height="11" transform="rotate(45 ${cx} ${cy})" fill="${c.cl===2?'var(--land)':'var(--cl)'}" stroke="var(--cl)" stroke-width="2.2"/>`;
+    if(hasEv(c))g+=`<path transform="translate(${x+11},${y-11})" d="M0,-9L2.6,-3.1L9,-2.8L4.1,1.3L5.6,7.6L0,4.2L-5.6,7.6L-4.1,1.3L-9,-2.8L-2.6,-3.1Z" fill="var(--nt)" stroke="var(--land)" stroke-width="1.5"/>`;
+    g+=`<circle cx="${x}" cy="${y}" r="${sen?7:4}" fill="var(${sen||'--mut'})" stroke="var(--land)" stroke-width="1.5"/>`;
+    const lead=Math.abs(dy)>18?`<line class="leader" x1="${x}" y1="${y+8}" x2="${x+dx}" y2="${y+dy-12}"/>`:'';
+    return `<g class="city${c.m===sel?' sel':''}" tabindex="0" role="button" aria-label="${esc(c.m)}: ${n} ${t('teams')}" data-m="${esc(c.m)}"><circle class="hit" cx="${x}" cy="${y}" r="16"/>${g}${lead}<text x="${x+dx}" y="${y+dy}" text-anchor="${a}">${esc(c.m)}</text></g>`;
+  }).join('')+(on.AP?AIR.map(a=>{const [x,y]=P(a.lat,a.lon),[dx,dy,an]=a.l;return `<g class="ap"><title>${esc(t('apT'))} ${esc(a.m)} (${a.c})</title><rect x="${x-8}" y="${y-8}" width="16" height="16" rx="4" fill="var(--ap)"/><path transform="translate(${x},${y}) rotate(45) scale(.55)" d="M0,-11L2,-3L10,2L10,4L2,1.5L1.5,7L4,9L4,10.5L0,9.5L-4,10.5L-4,9L-1.5,7L-2,1.5L-10,4L-10,2L-2,-3Z" fill="#fff"/><text class="apt" x="${x+dx}" y="${y+dy}" text-anchor="${an}">${a.c}</text></g>`}).join(''):'');
+}
+function panel(){
+  const c=data.find(c=>c.m===sel),el=document.getElementById('panel');
+  if(!c){el.innerHTML=`<p class="empty">${t('pick')}</p>`;return}
+  el.innerHTML=`<h2>${esc(c.m)}</h2><div class="reg">${L==='en'?esc(cap(c.w))+' '+t('reg'):t('reg')+' '+esc(c.w)}</div>`+c.k.map(k=>`<div class="club"><h3>${esc(k.n)}</h3><div class="tags">${k.t.map(tag).join('')}${yTag(k)}</div></div>`).join('')+(on.CL&&c.r&&RG[c.r]?`<div class="club rg"><h3>${t('rgCity')}</h3><span class="tag" style="--c:${RG[c.r].c}">${esc(t('rg'+c.r))}</span>${c.m===RG[c.r].h||c.cl?`<div class="rgl">${data.filter(d=>d.r===c.r).map(d=>esc(d.m)).join(' · ')}</div>`:''}</div>`:'')+(hasCl(c)?`<div class="club ev cl"><h3>${t('clH')}</h3><div class="evi"><span class="evd">${CLD}</span>${c.cl===2?esc(t('clAlt')):''}</div></div>`:'')+(hasEv(c)?`<div class="club ev"><h3>${t('evH')}</h3>${c.ev.map(e=>`<div class="evi"><span class="evd">${esc(e.d)}</span>${esc(evName(e))}</div>`).join('')}</div>`:'')+(vis(c)?'':`<p class="empty" style="margin-top:14px">${t('none')}</p>`);
+}
+function table(){
+  const rows=[];
+  for(const c of data){if(hasCl(c)&&(!q||(c.m+' '+t('CL')).toLowerCase().includes(q)))rows.push(`<tr class="row" data-m="${esc(c.m)}"><td><b>${esc(c.m)}</b></td><td>${esc(L==='en'?cap(c.w):c.w)}</td><td>${esc(t('clH'))}${c.cl===2?' ('+esc(t('clAlt'))+')':''}</td><td><div class="tags"><span class="tag" style="--c:var(--cl)">${CLD}</span></div></td></tr>`);
+  if(hasEv(c)&&(!q||(c.m+' '+c.ev.map(evName).join(' ')).toLowerCase().includes(q)))for(const e of c.ev)rows.push(`<tr class="row" data-m="${esc(c.m)}"><td><b>${esc(c.m)}</b></td><td>${esc(L==='en'?cap(c.w):c.w)}</td><td>${esc(evName(e))}</td><td><div class="tags"><span class="tag" style="--c:var(--nt)">${esc(e.d)}</span></div></td></tr>`);
+  for(const k of c.k){
+    if(!k.t.some(x=>on[x]))continue;
+    if(q&&!(c.m+' '+k.n+' '+c.w).toLowerCase().includes(q))continue;
+    rows.push(`<tr class="row" data-m="${esc(c.m)}"><td><b>${esc(c.m)}</b></td><td>${esc(L==='en'?cap(c.w):c.w)}</td><td>${esc(k.n)}</td><td><div class="tags">${k.t.filter(x=>on[x]).map(tag).join('')}${yTag(k)}</div></td></tr>`);
+  }
+  }
+  document.getElementById('tb').innerHTML=rows.join('')||`<tr><td colspan="4" class="src">${t('noRes')}</td></tr>`;
+}
+function stats(){
+  const cl=data.flatMap(c=>c.k),cnt=f=>cl.filter(f).length;
+  document.getElementById('stats').innerHTML=`<span><b>${data.filter(vis).length}</b>${t('sCities')}</span><span><b>${cnt(k=>k.t.includes('D1'))}</b>${t('sD1')}</span><span><b>${cnt(k=>k.t.includes('D2'))}</b>${t('sD2')}</span><span><b>${cnt(k=>k.t.some(x=>CATS[x]?.g==='y'))}</b>${t('sY')}</span><span><b>${data.reduce((s,c)=>s+(c.ev||[]).length,0)}</b>${t('sN')}</span><span><b>${data.filter(c=>c.cl>0).length}</b>${t('sC')}</span>`;
+}
+function regions(){const el=document.getElementById('rgs');if(!on.CL){el.innerHTML='';return}el.innerHTML=`<h3>${t('rgH')}</h3>`+Object.keys(RG).map(r=>`<div class="rgr"><span class="tag" style="--c:${RG[r].c}">${esc(t('rg'+r))}</span><span>${data.filter(d=>d.r===r).map(d=>esc(d.m)).join(', ')}</span></div>`).join('')}
+function all(){pins();panel();table();stats();regions()}
+function pick(m){sel=m;pins();panel();if(innerWidth<860)document.getElementById('panel').scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+const lay=document.getElementById('layers');
+lay.addEventListener('change',e=>{const x=e.target.dataset.t;if(x){on[x]=e.target.checked?1:0;all()}});
+lay.addEventListener('click',e=>{
+  const l=e.target.dataset.l;if(l){L=l;try{localStorage.setItem(KEY+'-lang',l)}catch(_){}statics();layers();all();return}
+  const a=e.target.dataset.all;if(!a)return;for(const x in on)on[x]=a==='a'||CATS[x].g===a||!'sy'.includes(CATS[x].g)?1:0;layers();all()});
+const pinsEl=document.getElementById('pins');
+pinsEl.addEventListener('click',e=>{const g=e.target.closest('.city');if(g)pick(g.dataset.m)});
+pinsEl.addEventListener('keydown',e=>{const g=e.target.closest('.city');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.m)}});
+document.getElementById('tb').addEventListener('click',e=>{const r=e.target.closest('tr.row');if(r){pick(r.dataset.m);document.getElementById('map').scrollIntoView({behavior:'smooth',block:'center'})}});
+document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();table()});
+const ed=document.getElementById('ed'),msg=document.getElementById('msg');
+const fill=()=>{ed.value='[\n'+data.map(c=>' '+JSON.stringify(c)).join(',\n')+'\n]'};
+document.getElementById('apply').onclick=()=>{try{const d=JSON.parse(ed.value);if(!Array.isArray(d))throw 0;data=d;try{localStorage.setItem(KEY,ed.value)}catch(e){}msg.textContent=t('ok');all()}catch(e){msg.textContent=t('err')}};
+document.getElementById('reset').onclick=()=>{data=ORIG;try{localStorage.removeItem(KEY)}catch(e){}fill();msg.textContent=t('rst');all()};
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(ed.value);msg.textContent=t('cp')}catch(e){ed.select();msg.textContent=t('sel')}};
+// --- zoom ---
+const svg=document.getElementById('map'),vp=document.getElementById('vp');
+const B={x0:-10,y0:-10,x1:675,y1:640};
+function clampZ(){Z.s=Math.min(8,Math.max(1,Z.s));Z.x=Math.min(B.x0-B.x0*Z.s,Math.max(B.x1-B.x1*Z.s,Z.x));Z.y=Math.min(B.y0-B.y0*Z.s,Math.max(B.y1-B.y1*Z.s,Z.y));}
+let raf=0;
+function applyZ(){clampZ();vp.setAttribute('transform',`translate(${Z.x} ${Z.y}) scale(${Z.s})`);svg.classList.toggle('zoomed',Z.s>1.01);if(!raf)raf=requestAnimationFrame(()=>{raf=0;pins()})}
+function toSvg(cx,cy){const m=svg.getScreenCTM();if(!m)return{x:0,y:0};const p=new DOMPoint(cx,cy).matrixTransform(m.inverse());return{x:p.x,y:p.y}}
+function zoomAt(px,py,ns){ns=Math.min(8,Math.max(1,ns));Z.x=px-(px-Z.x)*ns/Z.s;Z.y=py-(py-Z.y)*ns/Z.s;Z.s=ns;applyZ()}
+function zoomBtn(f){const c=toSvg(...(()=>{const r=svg.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]})());zoomAt(c.x,c.y,Z.s*f)}
+document.getElementById('zin').onclick=()=>zoomBtn(1.6);
+document.getElementById('zout').onclick=()=>zoomBtn(1/1.6);
+document.getElementById('zreset').onclick=()=>{Z.s=1;Z.x=0;Z.y=0;applyZ()};
+svg.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const p=toSvg(e.clientX,e.clientY);zoomAt(p.x,p.y,Z.s*Math.exp(-e.deltaY/200))},{passive:false});
+let G=null;
+const mid=ts=>({x:(ts[0].clientX+ts[1].clientX)/2,y:(ts[0].clientY+ts[1].clientY)/2});
+const dist=ts=>Math.hypot(ts[0].clientX-ts[1].clientX,ts[0].clientY-ts[1].clientY)||1;
+svg.addEventListener('touchstart',e=>{
+  const ts=e.touches;
+  if(ts.length===2){const m=mid(ts);G={k:2,d:dist(ts),m:toSvg(m.x,m.y),s:Z.s,x:Z.x,y:Z.y}}
+  else if(ts.length===1&&Z.s>1.01){G={k:1,cx:ts[0].clientX,cy:ts[0].clientY,p:toSvg(ts[0].clientX,ts[0].clientY),x:Z.x,y:Z.y,moved:false}}
+  else G=null;
+},{passive:true});
+svg.addEventListener('touchmove',e=>{
+  if(!G)return;const ts=e.touches;
+  if(G.k===2&&ts.length===2){e.preventDefault();const m=mid(ts),p=toSvg(m.x,m.y),ns=Math.min(8,Math.max(1,G.s*dist(ts)/G.d));
+    Z.s=ns;Z.x=p.x-(G.m.x-G.x)*ns/G.s;Z.y=p.y-(G.m.y-G.y)*ns/G.s;applyZ()}
+  else if(G.k===1&&ts.length===1){const dx=ts[0].clientX-G.cx,dy=ts[0].clientY-G.cy;if(!G.moved&&Math.hypot(dx,dy)<6)return;G.moved=true;e.preventDefault();
+    const p=toSvg(ts[0].clientX,ts[0].clientY);Z.x=G.x+(p.x-G.p.x);Z.y=G.y+(p.y-G.p.y);applyZ();G.p=toSvg(ts[0].clientX,ts[0].clientY);G.x=Z.x;G.y=Z.y}
+},{passive:false});
+svg.addEventListener('touchend',e=>{if(e.touches.length===0)G=null;else if(e.touches.length===1&&G&&G.k===2){G=Z.s>1.01?{k:1,cx:e.touches[0].clientX,cy:e.touches[0].clientY,p:toSvg(e.touches[0].clientX,e.touches[0].clientY),x:Z.x,y:Z.y,moved:true}:null}});
+svg.addEventListener('gesturestart',e=>e.preventDefault());
+let M=null;
+svg.addEventListener('mousedown',e=>{if(Z.s>1.01&&!e.target.closest('.city')){M={p:toSvg(e.clientX,e.clientY)};e.preventDefault()}});
+addEventListener('mousemove',e=>{if(!M)return;const p=toSvg(e.clientX,e.clientY);Z.x+=p.x-M.p.x;Z.y+=p.y-M.p.y;applyZ();M.p=toSvg(e.clientX,e.clientY)});
+addEventListener('mouseup',()=>{M=null});
+statics();layers();fill();all();
+}
+</script>
+</body>
+</html>
