@@ -47,7 +47,7 @@ header p{margin:6px 0 0;color:var(--mut);max-width:68ch}
 .chip .sw{width:18px;height:18px;border-radius:50%;border:3px solid var(--c);background:transparent;flex:none}
 .chip.dot .sw{background:var(--c)}.chip.star .sw{border:0;background:var(--c);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
 .chip.dia .sw{border:0;background:var(--c);border-radius:2px;transform:rotate(45deg) scale(.8)}.chip.plane .sw{border:0;background:var(--c);border-radius:4px}
-.cl .evd{color:var(--cl)}.ylg b{color:var(--ink);font-weight:600}.rgs h3{font-size:22px;margin:14px 0 6px}.rgr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.rgr .tag{flex:none}.rg .tag{display:inline-block;margin-top:8px}.rgl{margin-top:8px;font-size:14px;color:var(--mut)}#map .apt{font-size:11px;font-weight:700;fill:var(--ap)}
+.cl .evd{color:var(--cl)}.ylg b{color:var(--ink);font-weight:600}.rgs h3{font-size:22px;margin:14px 0 6px}.rgr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.rgr .tag{flex:none}.rg .tag{display:inline-block;margin-top:8px}#map .ttl{font-size:10.5px;font-weight:700}.tt{margin-top:10px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px}.tt b{flex-basis:100%;font-weight:600}.tt small{flex-basis:100%;color:var(--mut);font-size:12px;margin-top:2px}.rgr small{color:var(--mut);font-size:13px}.rgl{margin-top:8px;font-size:14px;color:var(--mut)}#map .apt{font-size:11px;font-weight:700;fill:var(--ap)}
 .ev .evi{margin-top:8px;font-weight:500}.ev .evd{display:block;font-size:13px;font-weight:700;color:var(--nt)}.chip.dots .sw{border-style:dotted}
 .chip:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,var(--bg))}
 .chip:has(input:not(:checked)){opacity:.55}
@@ -151,7 +151,7 @@ textarea{width:100%;min-height:260px;font:13px/1.45 ui-monospace,Consolas,monosp
 {
 const T={
  en:{h1:'Map of Polish Baseball for Curtis',lead:'Baseball clubs with senior teams in Polska Liga Baseballu 2026 and with youth teams. Switch layers on and off, click a city to see its teams.',
-  D1:'PLB Div 1',D2:'PLB Div 2',YB:'Youth Team',YP:'Youth Practice Team',NT:'National Team camps',gN:'National Team',evH:'National Team camps',CL:'Potential training clinics',yH:'Years in youth competition (Polish Championships / Little League Polska)',yC:'in competition',trS:'Youth training since',trA:'Youth training for about',trY:'years',y10:'over 10 years',y5:'5–10 years',y2:'2–5 years',y0:'up to 2 years',yWD:'Well developed',yDV:'Developing',yNA:'length not set',rgH:'Clinic regions',rgCity:'Clinic region',rgN:'North – Władysławowo',rgC:'Central – Warszawa',rgS:'South – Żory',rgW:'West – Wrocław or Miejska Górka',zIn:'Zoom in',zOut:'Zoom out',zReset:'Reset view',zHint:'Pinch with two fingers to zoom the map',AP:'Airports',gO:'Planning',clH:'Potential training clinic',clAlt:'alternative venue: Wrocław or Miejska Górka',apT:'Airport',
+  D1:'PLB Div 1',D2:'PLB Div 2',YB:'Youth Team',YP:'Youth Practice Team',NT:'National Team camps',gN:'National Team',evH:'National Team camps',CL:'Potential training clinics',yH:'Years in youth competition (Polish Championships / Little League Polska)',yC:'in competition',trS:'Youth training since',trA:'Youth training for about',trY:'years',y10:'over 10 years',y5:'5–10 years',y2:'2–5 years',y0:'up to 2 years',yWD:'Well developed',yDV:'Developing',yNA:'length not set',rgH:'Clinic regions',rgCity:'Clinic region',ttH:'Travel to the clinic',car:'car',train:'train',ttNote:'Approximate door-to-door times; check Google Maps or PKP Intercity before travelling.',rgN:'North – Władysławowo',rgC:'Central – Warszawa',rgS:'South – Żory',rgW:'West – Wrocław or Miejska Górka',zIn:'Zoom in',zOut:'Zoom out',zReset:'Reset view',zHint:'Pinch with two fingers to zoom the map',AP:'Airports',gO:'Planning',clH:'Potential training clinic',clAlt:'alternative venue: Wrocław or Miejska Górka',apT:'Airport',
   gS:'Seniors',gY:'Youth',onlyS:'seniors only',onlyY:'youth only',all:'show all',
   sCities:'cities on the map',sD1:'teams in PLB Div 1',sD2:'in PLB Div 2',sY:'clubs with youth',sN:'National Team camps planned',sC:'potential clinic venues',
   reg:'voivodeship',none:'No team from this city is in the layers switched on.',pick:'Click a city on the map.',teams:'teams',
@@ -160,7 +160,7 @@ const T={
   edit:'Edit map data',editNote:'Each entry is a city with its clubs and team types (D1, D2, YB, YP); National Team camps are listed under “ev”. Changes are saved in this browser only — to publish them for everyone, send them to the map’s author.',
   apply:'Apply',reset:'Restore original',copy:'Copy data',ok:'Applied.',err:'Error in data — check commas and quotes.',rst:'Original data restored.',cp:'Copied.',sel:'Selected — copy with Ctrl+C.'},
  pl:{h1:'Mapa polskiego baseballu dla Curtisa',lead:'Kluby baseballowe z drużynami seniorskimi w Polskiej Lidze Baseballu 2026 oraz z drużynami młodzieżowymi. Włączaj i wyłączaj warstwy, kliknij miasto, żeby zobaczyć jego drużyny.',
-  D1:'PLB Div 1',D2:'PLB Div 2',YB:'Drużyna młodzieżowa',YP:'Grupa treningowa młodzieży',NT:'Akcje szkoleniowe kadry',gN:'Kadra',evH:'Akcje szkoleniowe kadry',CL:'Potencjalne kliniki treningowe',yH:'Staż w rozgrywkach młodzieżowych (Mistrzostwa Polski / Little League Polska)',yC:'w rozgrywkach',trS:'Szkolenie młodzieży od',trA:'Szkolenie młodzieży od około',trY:'lat',y10:'ponad 10 lat',y5:'5–10 lat',y2:'2–5 lat',y0:'do 2 lat',yWD:'Rozwinięty',yDV:'Rozwijający się',yNA:'staż nieustalony',rgH:'Regiony klinik',rgCity:'Region kliniki',rgN:'Północ – Władysławowo',rgC:'Centrum – Warszawa',rgS:'Południe – Żory',rgW:'Zachód – Wrocław lub Miejska Górka',zIn:'Przybliż',zOut:'Oddal',zReset:'Widok całej mapy',zHint:'Rozsuń dwa palce, aby przybliżyć mapę',AP:'Lotniska',gO:'Planowanie',clH:'Potencjalna klinika treningowa',clAlt:'lokalizacja alternatywna: Wrocław lub Miejska Górka',apT:'Lotnisko',
+  D1:'PLB Div 1',D2:'PLB Div 2',YB:'Drużyna młodzieżowa',YP:'Grupa treningowa młodzieży',NT:'Akcje szkoleniowe kadry',gN:'Kadra',evH:'Akcje szkoleniowe kadry',CL:'Potencjalne kliniki treningowe',yH:'Staż w rozgrywkach młodzieżowych (Mistrzostwa Polski / Little League Polska)',yC:'w rozgrywkach',trS:'Szkolenie młodzieży od',trA:'Szkolenie młodzieży od około',trY:'lat',y10:'ponad 10 lat',y5:'5–10 lat',y2:'2–5 lat',y0:'do 2 lat',yWD:'Rozwinięty',yDV:'Rozwijający się',yNA:'staż nieustalony',rgH:'Regiony klinik',rgCity:'Region kliniki',ttH:'Dojazd na klinikę',car:'samochód',train:'pociąg',ttNote:'Czasy orientacyjne; przed podróżą sprawdź Google Maps lub rozkład PKP.',rgN:'Północ – Władysławowo',rgC:'Centrum – Warszawa',rgS:'Południe – Żory',rgW:'Zachód – Wrocław lub Miejska Górka',zIn:'Przybliż',zOut:'Oddal',zReset:'Widok całej mapy',zHint:'Rozsuń dwa palce, aby przybliżyć mapę',AP:'Lotniska',gO:'Planowanie',clH:'Potencjalna klinika treningowa',clAlt:'lokalizacja alternatywna: Wrocław lub Miejska Górka',apT:'Lotnisko',
   gS:'Seniorzy',gY:'Młodzież',onlyS:'tylko seniorzy',onlyY:'tylko młodzież',all:'wszystko',
   sCities:'miast na mapie',sD1:'drużyn w PLB Div 1',sD2:'w PLB Div 2',sY:'klubów z młodzieżą',sN:'zaplanowane akcje kadry',sC:'potencjalne miejsca klinik',
   reg:'województwo',none:'Żadna drużyna z tego miasta nie należy do włączonych warstw.',pick:'Kliknij miasto na mapie.',teams:'drużyn',
@@ -177,26 +177,26 @@ const RG={N:{h:'Władysławowo',c:'#1f7fb8'},C:{h:'Warszawa',c:'#e0721d'},S:{h:'
 const AIR=[{c:'WAW',m:'Warszawa',lat:52.166,lon:20.967,l:[12,14,'start']},{c:'GDN',m:'Gdańsk',lat:54.378,lon:18.466,l:[-12,4,'end']},{c:'WRO',m:'Wrocław',lat:51.103,lon:16.886,l:[-12,4,'end']},{c:'KTW',m:'Katowice',lat:50.474,lon:19.080,l:[12,-8,'start']},{c:'KRK',m:'Kraków',lat:50.078,lon:19.785,l:[0,-12,'middle']},{c:'POZ',m:'Poznań',lat:52.421,lon:16.826,l:[-12,4,'end']}];
 const ORIG=[
  {m:'Władysławowo',r:'N',w:'pomorskie',lat:54.79,lon:18.41,l:[-16,5,'end'],cl:1,k:[{n:'Piraci Władysławowo',t:['D1','YP'],tr:'2018'}],ev:[{en:'Poland U23 National Team – training camp & tournament',pl:'Zgrupowanie/Turniej Reprezentacji Polski U23',d:'5–9.08.2027'}]},
- {m:'Gdańsk',r:'N',w:'pomorskie',lat:54.35,lon:18.65,l:[14,5,'start'],k:[{n:'Mariners Gdańsk',t:['D2','YP']}]},
- {m:'Osielsko',r:'N',w:'kujawsko-pomorskie',lat:53.18,lon:18.07,l:[-14,5,'end'],k:[{n:'Dęby Osielsko',t:['D1','YP']}]},
- {m:'Szczecin',r:'N',w:'zachodniopomorskie',lat:53.43,lon:14.55,l:[12,5,'start'],k:[{n:'Titans Szczecin',t:['D2']}]},
- {m:'Białystok',r:'C',w:'podlaskie',lat:53.13,lon:23.16,l:[0,-14,'middle'],k:[{n:'Lisy Białystok',t:['D2']}]},
- {m:'Poznań',r:'N',w:'wielkopolskie',lat:52.41,lon:16.93,l:[0,-16,'middle'],k:[{n:'Goats Poznań',t:['D2','YP'],tr:'~2'}]},
- {m:'Kutno',r:'C',w:'łódzkie',lat:52.23,lon:19.36,l:[14,-4,'start'],k:[{n:'Stal Kutno',t:['D1','YB'],y:'10'}]},
+ {m:'Gdańsk',tt:['1h05','1h15'],r:'N',w:'pomorskie',lat:54.35,lon:18.65,l:[14,5,'start'],k:[{n:'Mariners Gdańsk',t:['D2','YP']}]},
+ {m:'Osielsko',tt:['2h30','3h00'],r:'N',w:'kujawsko-pomorskie',lat:53.18,lon:18.07,l:[-14,5,'end'],k:[{n:'Dęby Osielsko',t:['D1','YP']}]},
+ {m:'Szczecin',tt:['4h15','5h30'],r:'N',w:'zachodniopomorskie',lat:53.43,lon:14.55,l:[12,5,'start'],k:[{n:'Titans Szczecin',t:['D2']}]},
+ {m:'Białystok',tt:['2h30','2h20'],r:'C',w:'podlaskie',lat:53.13,lon:23.16,l:[0,-14,'middle'],k:[{n:'Lisy Białystok',t:['D2']}]},
+ {m:'Poznań',tt:['4h00','4h45'],r:'N',w:'wielkopolskie',lat:52.41,lon:16.93,l:[0,-16,'middle'],k:[{n:'Goats Poznań',t:['D2','YP'],tr:'~2'}]},
+ {m:'Kutno',tt:['1h40','1h10'],r:'C',w:'łódzkie',lat:52.23,lon:19.36,l:[14,-4,'start'],k:[{n:'Stal Kutno',t:['D1','YB'],y:'10'}]},
  {m:'Warszawa',r:'C',w:'mazowieckie',lat:52.23,lon:21.01,l:[16,-6,'start'],cl:1,co:[-1,-23],k:[{n:'Centaury Warszawa',t:['D1','YB'],y:'10'},{n:'Warsaw Dragons',t:['D1']},{n:'Warsaw Sparks',t:['D2']}]},
- {m:'Brwinów',r:'C',w:'mazowieckie',lat:52.14,lon:20.72,l:[-12,16,'end'],k:[{n:'Borsuki Brwinów',t:['YP']}]},
- {m:'Zielona Góra',r:'W',w:'lubuskie',lat:51.94,lon:15.51,l:[0,-14,'middle'],k:[{n:'Giganci Zielona Góra',t:['D2']}]},
- {m:'Miejska Górka',r:'W',w:'wielkopolskie',lat:51.65,lon:16.96,l:[12,5,'start'],cl:2,k:[{n:'Demony Miejska Górka',t:['D2']}]},
- {m:'Łódź',r:'C',w:'łódzkie',lat:51.76,lon:19.46,l:[14,6,'start'],k:[{n:'Falcons Łódź',t:['D2','YP'],tr:'~2'}]},
+ {m:'Brwinów',tt:['0h35','0h35'],r:'C',w:'mazowieckie',lat:52.14,lon:20.72,l:[-12,16,'end'],k:[{n:'Borsuki Brwinów',t:['YP']}]},
+ {m:'Zielona Góra',tf:.22,tt:['2h15','2h40'],r:'W',w:'lubuskie',lat:51.94,lon:15.51,l:[0,-14,'middle'],k:[{n:'Giganci Zielona Góra',t:['D2']}]},
+ {m:'Miejska Górka',tt:['1h20','1h45'],r:'W',w:'wielkopolskie',lat:51.65,lon:16.96,l:[12,5,'start'],cl:2,k:[{n:'Demony Miejska Górka',t:['D2']}]},
+ {m:'Łódź',tt:['1h45','1h20'],r:'C',w:'łódzkie',lat:51.76,lon:19.46,l:[14,6,'start'],k:[{n:'Falcons Łódź',t:['D2','YP'],tr:'~2'}]},
  {m:'Wrocław',r:'W',w:'dolnośląskie',lat:51.11,lon:17.03,l:[0,24,'middle'],cl:2,k:[{n:'Barons Wrocław',t:['D1']},{n:'KS Baseball Wrocław',t:['YB'],y:'10'}],ev:[{en:'Poland Senior National Team – training camp & tournament',pl:'Zgrupowanie/Turniej Reprezentacji Polski Seniorów',d:'29.07–1.08.2027'}]},
- {m:'Opole',r:'W',w:'opolskie',lat:50.67,lon:17.93,l:[0,-14,'middle'],k:[{n:'Wizards Opole',t:['D2']}]},
- {m:'Katowice',r:'S',w:'śląskie',lat:50.26,lon:19.02,l:[14,-6,'start'],k:[{n:'Rawa Katowice',t:['D1','YB'],y:'5'}]},
- {m:'Rybnik',r:'S',w:'śląskie',lat:50.10,lon:18.55,l:[-14,-6,'end'],k:[{n:'Silesia Rybnik',t:['D1','YB'],y:'10'}]},
+ {m:'Opole',tt:['1h10','1h00'],r:'W',w:'opolskie',lat:50.67,lon:17.93,l:[0,-14,'middle'],k:[{n:'Wizards Opole',t:['D2']}]},
+ {m:'Katowice',tt:['0h40','0h50'],r:'S',w:'śląskie',lat:50.26,lon:19.02,l:[14,-6,'start'],k:[{n:'Rawa Katowice',t:['D1','YB'],y:'5'}]},
+ {m:'Rybnik',tt:['0h25','0h30'],r:'S',w:'śląskie',lat:50.10,lon:18.55,l:[-14,-6,'end'],k:[{n:'Silesia Rybnik',t:['D1','YB'],y:'10'}]},
  {m:'Żory',r:'S',w:'śląskie',lat:50.04,lon:18.70,l:[4,24,'middle'],cl:1,k:[{n:'Gepardy Żory',t:['D1','YB'],y:'10'}]},
- {m:'Kraków',r:'S',w:'małopolskie',lat:50.06,lon:19.94,l:[14,5,'start'],k:[{n:'Kraków Kings',t:['D1','YP'],tr:'~2'}]},
- {m:'Rzeszów',r:'S',w:'podkarpackie',lat:50.04,lon:22.00,l:[0,-14,'middle'],k:[{n:'Bizony Rzeszów',t:['D2']}]}
+ {m:'Kraków',tt:['1h40','2h00'],r:'S',w:'małopolskie',lat:50.06,lon:19.94,l:[14,5,'start'],k:[{n:'Kraków Kings',t:['D1','YP'],tr:'~2'}]},
+ {m:'Rzeszów',tf:.3,td:20,tt:['3h00','4h00'],r:'S',w:'podkarpackie',lat:50.04,lon:22.00,l:[0,-14,'middle'],k:[{n:'Bizony Rzeszów',t:['D2']}]}
 ];
-const KEY='mapa-klubow-v9';
+const KEY='mapa-klubow-v11';
 let data=ORIG,on={D1:1,D2:1,YB:1,YP:1,NT:1,CL:1,AP:1},sel='Władysławowo',q='',L='en';
 try{const s=localStorage.getItem(KEY);if(s)data=JSON.parse(s);const l=localStorage.getItem(KEY+'-lang');if(l==='pl'||l==='en')L=l}catch(e){}
 const t=k=>T[L][k]??k;
@@ -224,7 +224,7 @@ function layers(){
 }
 function rlines(){
   if(!on.CL)return'';
-  return data.filter(c=>c.r&&RG[c.r]&&vis(c)).map(c=>{const h=data.find(d=>d.m===RG[c.r].h);if(!h||h===c)return'';const[a,b]=P(c.lat,c.lon),[x,y]=P(h.lat,h.lon);return `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${RG[c.r].c}" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>`}).join('');
+  return data.filter(c=>c.r&&RG[c.r]&&vis(c)).map(c=>{const h=data.find(d=>d.m===RG[c.r].h);if(!h||h===c)return'';const[a,b]=P(c.lat,c.lon),[x,y]=P(h.lat,h.lon);let lab='';if(c.tt&&Math.hypot(x-a,y-b)>120){const f=c.tf||.5,mx=a+(x-a)*f,my=b+(y-b)*f;lab=`<text class="ttl" x="${mx}" y="${my+(c.td||-3)}" text-anchor="middle" style="fill:${RG[c.r].c}">${t('car')} ${esc(c.tt[0])} · ${t('train')} ${esc(c.tt[1])}</text>`}return `<line x1="${a}" y1="${b}" x2="${x}" y2="${y}" stroke="${RG[c.r].c}" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>${lab}`}).join('');
 }
 function pins(){
   document.getElementById('pins').innerHTML=rlines()+data.map(c=>{
@@ -249,7 +249,7 @@ function pins(){
 function panel(){
   const c=data.find(c=>c.m===sel),el=document.getElementById('panel');
   if(!c){el.innerHTML=`<p class="empty">${t('pick')}</p>`;return}
-  el.innerHTML=`<h2>${esc(c.m)}</h2><div class="reg">${L==='en'?esc(cap(c.w))+' '+t('reg'):t('reg')+' '+esc(c.w)}</div>`+c.k.map(k=>`<div class="club"><h3>${esc(k.n)}</h3><div class="tags">${k.t.map(tag).join('')}${yTag(k)}</div></div>`).join('')+(on.CL&&c.r&&RG[c.r]?`<div class="club rg"><h3>${t('rgCity')}</h3><span class="tag" style="--c:${RG[c.r].c}">${esc(t('rg'+c.r))}</span>${c.m===RG[c.r].h||c.cl?`<div class="rgl">${data.filter(d=>d.r===c.r).map(d=>esc(d.m)).join(' · ')}</div>`:''}</div>`:'')+(hasCl(c)?`<div class="club ev cl"><h3>${t('clH')}</h3><div class="evi"><span class="evd">${CLD}</span>${c.cl===2?esc(t('clAlt')):''}</div></div>`:'')+(hasEv(c)?`<div class="club ev"><h3>${t('evH')}</h3>${c.ev.map(e=>`<div class="evi"><span class="evd">${esc(e.d)}</span>${esc(evName(e))}</div>`).join('')}</div>`:'')+(vis(c)?'':`<p class="empty" style="margin-top:14px">${t('none')}</p>`);
+  el.innerHTML=`<h2>${esc(c.m)}</h2><div class="reg">${L==='en'?esc(cap(c.w))+' '+t('reg'):t('reg')+' '+esc(c.w)}</div>`+c.k.map(k=>`<div class="club"><h3>${esc(k.n)}</h3><div class="tags">${k.t.map(tag).join('')}${yTag(k)}</div></div>`).join('')+(on.CL&&c.r&&RG[c.r]?`<div class="club rg"><h3>${t('rgCity')}</h3><span class="tag" style="--c:${RG[c.r].c}">${esc(t('rg'+c.r))}</span>${c.tt?`<div class="tt"><b>${t('ttH')} (${esc(RG[c.r].h==='Wrocław'?'Wrocław':RG[c.r].h)})</b><span>${t('car')}: ~${esc(c.tt[0])}</span><span>${t('train')}: ~${esc(c.tt[1])}</span><small>${t('ttNote')}</small></div>`:''}${c.m===RG[c.r].h||c.cl?`<div class="rgl">${data.filter(d=>d.r===c.r).map(d=>esc(d.m)).join(' · ')}</div>`:''}</div>`:'')+(hasCl(c)?`<div class="club ev cl"><h3>${t('clH')}</h3><div class="evi"><span class="evd">${CLD}</span>${c.cl===2?esc(t('clAlt')):''}</div></div>`:'')+(hasEv(c)?`<div class="club ev"><h3>${t('evH')}</h3>${c.ev.map(e=>`<div class="evi"><span class="evd">${esc(e.d)}</span>${esc(evName(e))}</div>`).join('')}</div>`:'')+(vis(c)?'':`<p class="empty" style="margin-top:14px">${t('none')}</p>`);
 }
 function table(){
   const rows=[];
@@ -267,7 +267,7 @@ function stats(){
   const cl=data.flatMap(c=>c.k),cnt=f=>cl.filter(f).length;
   document.getElementById('stats').innerHTML=`<span><b>${data.filter(vis).length}</b>${t('sCities')}</span><span><b>${cnt(k=>k.t.includes('D1'))}</b>${t('sD1')}</span><span><b>${cnt(k=>k.t.includes('D2'))}</b>${t('sD2')}</span><span><b>${cnt(k=>k.t.some(x=>CATS[x]?.g==='y'))}</b>${t('sY')}</span><span><b>${data.reduce((s,c)=>s+(c.ev||[]).length,0)}</b>${t('sN')}</span><span><b>${data.filter(c=>c.cl>0).length}</b>${t('sC')}</span>`;
 }
-function regions(){const el=document.getElementById('rgs');if(!on.CL){el.innerHTML='';return}el.innerHTML=`<h3>${t('rgH')}</h3>`+Object.keys(RG).map(r=>`<div class="rgr"><span class="tag" style="--c:${RG[r].c}">${esc(t('rg'+r))}</span><span>${data.filter(d=>d.r===r).map(d=>esc(d.m)).join(', ')}</span></div>`).join('')}
+function regions(){const el=document.getElementById('rgs');if(!on.CL){el.innerHTML='';return}el.innerHTML=`<h3>${t('rgH')}</h3>`+Object.keys(RG).map(r=>`<div class="rgr"><span class="tag" style="--c:${RG[r].c}">${esc(t('rg'+r))}</span><span>${data.filter(d=>d.r===r).map(d=>esc(d.m)+(d.tt?` <small>(${t('car')} ${esc(d.tt[0])} · ${t('train')} ${esc(d.tt[1])})</small>`:'')).join(', ')}</span></div>`).join('')+`<p class="src">${t('ttNote')}</p>`}
 function all(){pins();panel();table();stats();regions()}
 function pick(m){sel=m;pins();panel();if(innerWidth<860)document.getElementById('panel').scrollIntoView({behavior:'smooth',block:'nearest'})}
 
