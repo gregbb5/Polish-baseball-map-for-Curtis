@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coaching Clinic Warsaw 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, like a printed clinic programme handed to coaches
+   IDEA: the clinic week as a day-by-day run sheet with venue cards
+   PICTURE: five day columns; confirmed sessions filled, open days dashed; turf sector drawn to scale
+   COLOUR and TYPE: same family as the map — white, PL red, field green; Barlow Condensed + Barlow
+   LAYOUT: title, status line, week strip, venue cards, open questions */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11161a);--ink:light-dark(#141414,#eef1f3);--mut:light-dark(#5d6670,#9aa5ae);--line:light-dark(#dfe3e6,#2a3238);--panel:light-dark(#f4f6f7,#182027);--ok:#1f9254;--red:#c8102e;--turf:light-dark(#2f8a4e,#2a7a45);--turf2:light-dark(#3a9a5b,#318a50)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+a{color:var(--ink)}
+:focus-visible{outline:3px solid #2e6f8e;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:600;text-decoration:none}
+.lang{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{min-height:40px;min-width:48px;border:0;background:none;cursor:pointer;font:600 15px Barlow,sans-serif;color:var(--ink)}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+header{padding:26px 0 8px}
+header h1{font-size:clamp(34px,6vw,52px)}
+header .sub{font-size:20px;margin-top:6px;font-weight:500}
+.status{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:15px}
+.status b{font-family:"Barlow Condensed";font-size:26px;margin-right:4px}
+</style>
+<div class="wrap">
+  <nav class="top"><a class="back" href="./" data-i="back"></a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en">EN</button><button type="button" data-l="pl">PL</button></div></nav>
+  <header>
+    <h1 data-i="h1"></h1>
+    <div class="sub" data-i="sub"></div>
+    <div class="status" id="status"></div>
+  </header>
+</div>
+
+<style>
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding-top:18px;padding-bottom:8px}
+.day{border-radius:14px;padding:14px 14px 16px;border:2px dashed var(--line);background:var(--bg);display:flex;flex-direction:column;gap:6px;min-height:190px}
+.day.ok{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--bg))}
+.dname{font-family:"Barlow Condensed";font-size:15px;font-weight:600;color:var(--mut)}
+.dnum{font-family:"Barlow Condensed";font-size:40px;font-weight:700;line-height:1}
+.time{font-weight:700;font-size:18px;white-space:nowrap}
+.dur{font-size:13px;color:var(--mut)}
+.venue{font-weight:600;font-size:15px;line-height:1.3}
+.pill{align-self:flex-start;margin-top:auto;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--ok);color:#fff}
+.pill.tbd{border:1.5px dashed var(--mut);color:var(--mut)}
+@media(max-width:760px){.week{grid-template-columns:minmax(0,1fr)}.day{min-height:0;display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:14px;align-items:start}.day .dhead{grid-row:span 5}.pill{margin-top:4px}}
+</style>
+<section class="wrap" aria-labelledby="wk"><h2 id="wk" class="sr" style="position:absolute;left:-9999px" data-i="weekH"></h2><div class="week" id="week"></div></section>
+
+<style>
+.venues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-top:22px;padding-bottom:10px}
+.card{background:var(--panel);border-radius:16px;padding:20px}
+.card h2{font-size:28px}
+.card .when{margin-top:6px;font-weight:600}
+.facts{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.facts li{display:flex;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}
+.facts .k{flex:0 0 7.5em;color:var(--mut);font-size:14px}
+.facts .v{font-weight:600}
+.todo{color:var(--red);font-weight:600}
+.fig{margin-top:14px}
+.fig svg{width:100%;height:auto;display:block}
+.fig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
+@media(max-width:760px){.venues{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap venues" id="venues"></section>
+
+<style>
+.open{padding-top:10px;padding-bottom:50px}
+.open h2{font-size:28px;margin-bottom:8px}
+.open ul{margin:0;padding-left:1.2em}
+.open li{margin:6px 0}
+.note{font-size:13px;color:var(--mut);margin-top:16px;max-width:75ch}
+</style>
+<section class="wrap open">
+  <h2 data-i="openH"></h2>
+  <ul id="openL"></ul>
+  <p class="note" data-i="note"></p>
+</section>
+
+<script>
+{
+const T={
+ en:{back:'← Map of Polish Baseball',h1:'Coaching Clinic',sub:'Warsaw · 23–27 January 2027',weekH:'Clinic week',
+  sConf:'sessions confirmed',sHrs:'hours of field time booked',sOpen:'days still looking for a venue',
+  ok:'Confirmed',tbd:'Venue to be found',h:'h',
+  dows:['Saturday','Sunday','Monday','Tuesday','Wednesday'],mon:'Jan',
+  v1:'Arena Futbolu Ursynów',v2:'Warsaw Dragons training hall',
+  kType:'Type',kSurf:'Surface',kSize:'Field space',kArea:'Area',kAddr:'Address',kUse:'Booked',
+  t1:'Air-supported dome (“bubble”)',s1:'Artificial turf',z1:'One sector, 28 × 48 m',use1:'Sunday 24 January, 14:00–20:00',
+  t2:'Indoor hall – where Warsaw Dragons train',s2:'to be added',use2:'Monday 25 January, 19:30–21:00',
+  addrTodo:'to be added',
+  cap1:'The 28 × 48 m sector drawn to scale, with a 1 m grid.',
+  openH:'Still to arrange',
+  open:['Venues for Saturday 23, Tuesday 26 and Wednesday 27 January','Name and address of the Warsaw Dragons hall','Address of Arena Futbolu Ursynów'],
+  note:'Status as of 16 December 2026. Times are local (CET).'},
+ pl:{back:'← Mapa polskiego baseballu',h1:'Coaching Clinic',sub:'Warszawa · 23–27 stycznia 2027',weekH:'Tydzień kliniki',
+  sConf:'potwierdzone sesje',sHrs:'godzin zarezerwowanych na obiektach',sOpen:'dni bez obiektu',
+  ok:'Potwierdzone',tbd:'Szukamy obiektu',h:'godz.',
+  dows:['Sobota','Niedziela','Poniedziałek','Wtorek','Środa'],mon:'sty',
+  v1:'Arena Futbolu Ursynów',v2:'Hala treningowa Warsaw Dragons',
+  kType:'Rodzaj',kSurf:'Nawierzchnia',kSize:'Powierzchnia',kArea:'Pole',kAddr:'Adres',kUse:'Rezerwacja',
+  t1:'Hala pneumatyczna („balon”)',s1:'Sztuczna trawa',z1:'Jeden sektor, 28 × 48 m',use1:'Niedziela 24 stycznia, 14:00–20:00',
+  t2:'Hala – tu trenują Warsaw Dragons',s2:'do uzupełnienia',use2:'Poniedziałek 25 stycznia, 19:30–21:00',
+  addrTodo:'do uzupełnienia',
+  cap1:'Sektor 28 × 48 m w skali, siatka co 1 m.',
+  openH:'Do ustalenia',
+  open:['Obiekty na sobotę 23, wtorek 26 i środę 27 stycznia','Nazwa i adres hali Warsaw Dragons','Adres Areny Futbolu Ursynów'],
+  note:'Stan na 16 grudnia 2026. Godziny czasu lokalnego.'}
+};
+const DAYS=[
+ {d:23},
+ {d:24,from:'14:00',to:'20:00',v:'v1'},
+ {d:25,from:'19:30',to:'21:00',v:'v2'},
+ {d:26},
+ {d:27}
+];
+let L='en';try{const l=localStorage.getItem('pbm-lang');if(l==='pl'||l==='en')L=l}catch(e){}
+const t=k=>T[L][k];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hrs=(a,b)=>{const[x,y]=a.split(':').map(Number),[p,q]=b.split(':').map(Number);return (p*60+q-x*60-y)/60};
+const fmtH=h=>(Number.isInteger(h)?h:h.toFixed(1)).toString().replace('.',L==='pl'?',':'.');
+
+function field(){
+  const W=480,H=280,s=Math.min((W-40)/48,(H-50)/28),fw=48*s,fh=28*s,x0=(W-fw)/2,y0=16;
+  let g='';for(let i=1;i<48;i++)g+=`<line x1="${x0+i*s}" y1="${y0}" x2="${x0+i*s}" y2="${y0+fh}" stroke="#fff" stroke-opacity="${i%10?0.08:0.25}"/>`;
+  for(let j=1;j<28;j++)g+=`<line x1="${x0}" y1="${y0+j*s}" x2="${x0+fw}" y2="${y0+j*s}" stroke="#fff" stroke-opacity="${j%10?0.08:0.25}"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('z1'))}"><defs><pattern id="mow" width="${s*6}" height="${fh}" patternUnits="userSpaceOnUse" x="${x0}"><rect width="${s*3}" height="${fh}" fill="var(--turf)"/><rect x="${s*3}" width="${s*3}" height="${fh}" fill="var(--turf2)"/></pattern></defs><rect x="${x0}" y="${y0}" width="${fw}" height="${fh}" rx="3" fill="url(#mow)"/>${g}<rect x="${x0}" y="${y0}" width="${fw}" height="${fh}" rx="3" fill="none" stroke="#fff" stroke-width="2"/><text x="${W/2}" y="${y0+fh+24}" text-anchor="middle" style="font:700 15px Barlow,sans-serif;fill:var(--ink)">48 m</text><text x="${x0-8}" y="${y0+fh/2}" text-anchor="middle" transform="rotate(-90 ${x0-8} ${y0+fh/2})" style="font:700 15px Barlow,sans-serif;fill:var(--ink)">28 m</text></svg>`;
+}
+function render(){
+  document.documentElement.lang=L;document.title=L==='en'?'Coaching Clinic Warsaw 2027':'Coaching Clinic Warszawa 2027';
+  for(const e of document.querySelectorAll('[data-i]'))e.textContent=t(e.dataset.i);
+  for(const b of document.querySelectorAll('.lang button'))b.setAttribute('aria-pressed',b.dataset.l===L);
+  const conf=DAYS.filter(d=>d.v),tot=conf.reduce((s,d)=>s+hrs(d.from,d.to),0);
+  document.getElementById('status').innerHTML=`<span><b>${conf.length}</b>${t('sConf')}</span><span><b>${fmtH(tot)}</b>${t('sHrs')}</span><span><b>${DAYS.length-conf.length}</b>${t('sOpen')}</span>`;
+  document.getElementById('week').innerHTML=DAYS.map((d,i)=>{const ok=!!d.v;return `<div class="day${ok?' ok':''}"><div class="dhead"><div class="dname">${t('dows')[i]}</div><div class="dnum">${d.d}</div><div class="dname">${t('mon')} 2027</div></div>${ok?`<div class="time">${d.from}–${d.to}</div><div class="dur">${fmtH(hrs(d.from,d.to))} ${t('h')}</div><div class="venue">${esc(t(d.v))}</div><span class="pill ok">${t('ok')}</span>`:`<span class="pill tbd">${t('tbd')}</span>`}</div>`}).join('');
+  const fact=(k,v,todo)=>`<li><span class="k">${t(k)}</span><span class="v${todo?' todo':''}">${esc(v)}</span></li>`;
+  document.getElementById('venues').innerHTML=
+   `<article class="card"><h2>${esc(t('v1'))}</h2><div class="when">${esc(t('use1'))}</div><ul class="facts">${fact('kType',t('t1'))}${fact('kSurf',t('s1'))}${fact('kSize',t('z1'))}${fact('kArea',(L==='pl'?'1 344':'1,344')+' m²')}${fact('kAddr',t('addrTodo'),1)}</ul><figure class="fig">${field()}<figcaption>${esc(t('cap1'))}</figcaption></figure></article>`+
+   `<article class="card"><h2>${esc(t('v2'))}</h2><div class="when">${esc(t('use2'))}</div><ul class="facts">${fact('kType',t('t2'))}${fact('kSurf',t('s2'),1)}${fact('kAddr',t('addrTodo'),1)}</ul></article>`;
+  document.getElementById('openL').innerHTML=t('open').map(x=>`<li>${esc(x)}</li>`).join('');
+}
+document.querySelector('.lang').addEventListener('click',e=>{const l=e.target.dataset.l;if(!l)return;L=l;try{localStorage.setItem('pbm-lang',l)}catch(_){}render()});
+render();
+}
+</script>
+</body>
+</html>

@@ -30,12 +30,14 @@ header{padding:28px 0 10px}
 header h1{font-size:clamp(32px,5vw,48px)}
 header p{margin:6px 0 0;color:var(--mut);max-width:68ch}
 .stats{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:15px}
+.cllink{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:8px 16px;border-radius:999px;background:var(--d1);color:#fff;font-weight:600;text-decoration:none}.cllink:hover{filter:brightness(1.1)}
 .stats b{font-family:"Barlow Condensed";font-size:26px;margin-right:4px}
 </style>
 <header class="wrap">
   <h1 data-i="h1"></h1>
   <p data-i="lead"></p>
   <div class="stats" id="stats"></div>
+  <a class="cllink" href="clinic.html" data-i="clinicLink"></a>
 </header>
 
 <style>
@@ -150,7 +152,7 @@ textarea{width:100%;min-height:260px;font:13px/1.45 ui-monospace,Consolas,monosp
 <script>
 {
 const T={
- en:{h1:'Map of Polish Baseball for Curtis',lead:'Baseball clubs with senior teams in Polska Liga Baseballu 2026 and with youth teams. Switch layers on and off, click a city to see its teams.',
+ en:{h1:'Map of Polish Baseball for Curtis',clinicLink:'Coaching Clinic · Warsaw, 23–27 Jan 2027 →',lead:'Baseball clubs with senior teams in Polska Liga Baseballu 2026 and with youth teams. Switch layers on and off, click a city to see its teams.',
   D1:'PLB Div 1',D2:'PLB Div 2',YB:'Youth Team',YP:'Youth Practice Team',NT:'National Team camps',gN:'National Team',evH:'National Team camps',CL:'Potential training clinics',yH:'Years in youth competition (Polish Championships / Little League Polska)',yC:'in competition',trS:'Youth training since',trA:'Youth training for about',trY:'years',y10:'over 10 years',y5:'5–10 years',y2:'2–5 years',y0:'up to 2 years',yWD:'Well developed',yDV:'Developing',yNA:'length not set',rgH:'Clinic regions',rgCity:'Clinic region',ttH:'Travel to the clinic',car:'car',train:'train/bus',noPT:'no direct connection',ttNote:'Source: Google Maps (Dec 2026); driving = typical Saturday-morning time, train/bus = fastest public-transport connection. Check PKP Intercity before travelling.',rgN:'North – Władysławowo',rgC:'Central – Warszawa',rgS:'South – Żory',rgW:'West – Wrocław or Miejska Górka',zIn:'Zoom in',zOut:'Zoom out',zReset:'Reset view',zHint:'Pinch with two fingers to zoom the map',AP:'Airports',gO:'Planning',clH:'Potential training clinic',clAlt:'alternative venue: Wrocław or Miejska Górka',apT:'Airport',
   gS:'Seniors',gY:'Youth',onlyS:'seniors only',onlyY:'youth only',all:'show all',
   sCities:'cities on the map',sD1:'teams in PLB Div 1',sD2:'in PLB Div 2',sY:'clubs with youth',sN:'National Team camps planned',sC:'potential clinic venues',
@@ -159,7 +161,7 @@ const T={
   src:'Sources: Polish Baseball and Softball Federation (PZBall), season 2026, as of 6 Dec 2026. Youth Team = a club whose youth team competes in the Polish Youth Championships or Little League Polska; the shade shows how many years it has competed. Youth Practice Team = a club developing a youth or children’s training group that does not yet compete.',
   edit:'Edit map data',editNote:'Each entry is a city with its clubs and team types (D1, D2, YB, YP); National Team camps are listed under “ev”. Changes are saved in this browser only — to publish them for everyone, send them to the map’s author.',
   apply:'Apply',reset:'Restore original',copy:'Copy data',ok:'Applied.',err:'Error in data — check commas and quotes.',rst:'Original data restored.',cp:'Copied.',sel:'Selected — copy with Ctrl+C.'},
- pl:{h1:'Mapa polskiego baseballu dla Curtisa',lead:'Kluby baseballowe z drużynami seniorskimi w Polskiej Lidze Baseballu 2026 oraz z drużynami młodzieżowymi. Włączaj i wyłączaj warstwy, kliknij miasto, żeby zobaczyć jego drużyny.',
+ pl:{h1:'Mapa polskiego baseballu dla Curtisa',clinicLink:'Coaching Clinic · Warszawa, 23–27 stycznia 2027 →',lead:'Kluby baseballowe z drużynami seniorskimi w Polskiej Lidze Baseballu 2026 oraz z drużynami młodzieżowymi. Włączaj i wyłączaj warstwy, kliknij miasto, żeby zobaczyć jego drużyny.',
   D1:'PLB Div 1',D2:'PLB Div 2',YB:'Drużyna młodzieżowa',YP:'Grupa treningowa młodzieży',NT:'Akcje szkoleniowe kadry',gN:'Kadra',evH:'Akcje szkoleniowe kadry',CL:'Potencjalne kliniki treningowe',yH:'Staż w rozgrywkach młodzieżowych (Mistrzostwa Polski / Little League Polska)',yC:'w rozgrywkach',trS:'Szkolenie młodzieży od',trA:'Szkolenie młodzieży od około',trY:'lat',y10:'ponad 10 lat',y5:'5–10 lat',y2:'2–5 lat',y0:'do 2 lat',yWD:'Rozwinięty',yDV:'Rozwijający się',yNA:'staż nieustalony',rgH:'Regiony klinik',rgCity:'Region kliniki',ttH:'Dojazd na klinikę',car:'samochód',train:'pociąg/autobus',noPT:'brak dogodnego połączenia',ttNote:'Źródło: Google Maps (grudzień 2026); samochód = typowy czas w sobotę rano, pociąg/autobus = najszybsze połączenie komunikacją publiczną. Przed podróżą sprawdź rozkład PKP.',rgN:'Północ – Władysławowo',rgC:'Centrum – Warszawa',rgS:'Południe – Żory',rgW:'Zachód – Wrocław lub Miejska Górka',zIn:'Przybliż',zOut:'Oddal',zReset:'Widok całej mapy',zHint:'Rozsuń dwa palce, aby przybliżyć mapę',AP:'Lotniska',gO:'Planowanie',clH:'Potencjalna klinika treningowa',clAlt:'lokalizacja alternatywna: Wrocław lub Miejska Górka',apT:'Lotnisko',
   gS:'Seniorzy',gY:'Młodzież',onlyS:'tylko seniorzy',onlyY:'tylko młodzież',all:'wszystko',
   sCities:'miast na mapie',sD1:'drużyn w PLB Div 1',sD2:'w PLB Div 2',sY:'klubów z młodzieżą',sN:'zaplanowane akcje kadry',sC:'potencjalne miejsca klinik',
@@ -198,7 +200,7 @@ const ORIG=[
 ];
 const KEY='mapa-klubow-v12';
 let data=ORIG,on={D1:1,D2:1,YB:1,YP:1,NT:1,CL:1,AP:1},sel='Władysławowo',q='',L='en';
-try{const s=localStorage.getItem(KEY);if(s)data=JSON.parse(s);const l=localStorage.getItem(KEY+'-lang');if(l==='pl'||l==='en')L=l}catch(e){}
+try{const s=localStorage.getItem(KEY);if(s)data=JSON.parse(s);const l=localStorage.getItem('pbm-lang');if(l==='pl'||l==='en')L=l}catch(e){}
 const t=k=>T[L][k]??k;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
@@ -278,7 +280,7 @@ function pick(m){sel=m;pins();panel();if(innerWidth<860)document.getElementById(
 const lay=document.getElementById('layers');
 lay.addEventListener('change',e=>{const x=e.target.dataset.t;if(x){on[x]=e.target.checked?1:0;all()}});
 lay.addEventListener('click',e=>{
-  const l=e.target.dataset.l;if(l){L=l;try{localStorage.setItem(KEY+'-lang',l)}catch(_){}statics();layers();all();return}
+  const l=e.target.dataset.l;if(l){L=l;try{localStorage.setItem('pbm-lang',l)}catch(_){}statics();layers();all();return}
   const a=e.target.dataset.all;if(!a)return;for(const x in on)on[x]=a==='a'||CATS[x].g===a||!'sy'.includes(CATS[x].g)?1:0;layers();all()});
 const pinsEl=document.getElementById('pins');
 pinsEl.addEventListener('click',e=>{const g=e.target.closest('.city');if(g)pick(g.dataset.m)});
