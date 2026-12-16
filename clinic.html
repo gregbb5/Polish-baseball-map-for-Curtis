@@ -80,6 +80,41 @@ header .sub{font-size:20px;margin-top:6px;font-weight:500}
 <section class="wrap venues" id="venues"></section>
 
 <style>
+.travel{padding-top:24px;padding-bottom:10px}
+.travel h2{font-size:30px}
+.travel .lead{color:var(--mut);margin:6px 0 14px;max-width:70ch}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.tmap{background:light-dark(#eef3f1,#16201c);border-radius:16px;padding:8px}
+.tmap svg{width:100%;height:auto;display:block}
+.tmap text{font:600 13px Barlow,sans-serif;fill:var(--ink);paint-order:stroke;stroke:light-dark(#eef3f1,#16201c);stroke-width:4px;stroke-linejoin:round}
+.tmap .leg{font-size:12.5px;font-weight:700}.tmap .sel{font-size:14px;font-weight:700}
+@media(max-width:600px){.tmap text{font-size:17px;stroke-width:5px}.tmap .leg{font-size:16px}.tmap .sel{font-size:18px}}
+.tmap .h{cursor:pointer}
+.hotels{display:grid;gap:10px}
+.hc{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.hc[aria-pressed=true]{border-color:var(--hc);background:color-mix(in srgb,var(--hc) 8%,var(--bg))}
+.hc h3{font-size:21px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.hc h3 i{width:12px;height:12px;border-radius:50%;background:var(--hc);flex:none}
+.hc .addr{font-size:14px;color:var(--mut)}
+.rows{display:grid;grid-template-columns:auto 1fr 1fr;gap:2px 12px;margin-top:8px;font-size:14px}
+.rows b{font-weight:700;white-space:nowrap}.rows span{white-space:nowrap}
+.rows .lbl{color:var(--mut)}
+.hl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px}
+.hl a{font-weight:600}
+.src2{font-size:12.5px;color:var(--mut);margin-top:12px}
+@media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap travel" aria-labelledby="trH">
+  <h2 id="trH" data-i="trH"></h2>
+  <p class="lead" data-i="trLead"></p>
+  <div class="tgrid">
+    <div class="tmap"><svg id="tsvg" viewBox="0 0 560 520" role="img" aria-label="Airport, hotels and Arena Futbolu"></svg></div>
+    <div class="hotels" id="hotels"></div>
+  </div>
+  <p class="src2" data-i="trSrc"></p>
+</section>
+
+<style>
 .open{padding-top:10px;padding-bottom:50px}
 .open h2{font-size:28px;margin-bottom:8px}
 .open ul{margin:0;padding-left:1.2em}
@@ -95,7 +130,7 @@ header .sub{font-size:20px;margin-top:6px;font-weight:500}
 <script>
 {
 const T={
- en:{back:'← Map of Polish Baseball',h1:'Coaching Clinic',sub:'Warsaw · 23–27 January 2027',weekH:'Clinic week',
+ en:{trH:'Airport → hotel → Arena',trLead:'Hotels suggested for the clinic, with travel times from Warsaw Chopin Airport and to Arena Futbolu Ursynów. Tap a hotel to see its routes.',trAir:'Warsaw Chopin Airport (WAW)',trArena:'Arena Futbolu',fromAir:'From airport',toArena:'To Arena',car:'car',pt:'public transport',book:'Booking.com',gm1:'Route from airport',gm2:'Route to Arena',stars:'★',trSrc:'Travel times: Google Maps, typical traffic – airport on Saturday 23 Jan at 12:00, hotel → Arena on Sunday 24 Jan at 13:00. Map is schematic (straight lines), to scale.',km:'km',min:'min',back:'← Map of Polish Baseball',h1:'Coaching Clinic',sub:'Warsaw · 23–27 January 2027',weekH:'Clinic week',
   sConf:'sessions confirmed',sHrs:'hours of field time booked',sOpen:'days still looking for a venue',
   ok:'Confirmed',tbd:'Venue to be found',h:'h',
   dows:['Saturday','Sunday','Monday','Tuesday','Wednesday'],mon:'Jan',
@@ -108,7 +143,7 @@ const T={
   openH:'Still to arrange',
   open:['Venues for Saturday 23, Tuesday 26 and Wednesday 27 January','Name and address of the Warsaw Dragons hall'],
   note:'Status as of 16 December 2026. Times are local (CET).'},
- pl:{back:'← Mapa polskiego baseballu',h1:'Coaching Clinic',sub:'Warszawa · 23–27 stycznia 2027',weekH:'Tydzień kliniki',
+ pl:{trH:'Lotnisko → hotel → Arena',trLead:'Hotele proponowane na klinikę, z czasem dojazdu z Lotniska Chopina i do Areny Futbolu Ursynów. Kliknij hotel, aby zobaczyć jego trasy.',trAir:'Lotnisko Chopina (WAW)',trArena:'Arena Futbolu',fromAir:'Z lotniska',toArena:'Do Areny',car:'auto',pt:'komunikacja',book:'Booking.com',gm1:'Trasa z lotniska',gm2:'Trasa do Areny',stars:'★',trSrc:'Czasy przejazdu: Google Maps, typowy ruch – z lotniska w sobotę 23.01 o 12:00, z hotelu do Areny w niedzielę 24.01 o 13:00. Mapka schematyczna (linie proste), w skali.',km:'km',min:'min',back:'← Mapa polskiego baseballu',h1:'Coaching Clinic',sub:'Warszawa · 23–27 stycznia 2027',weekH:'Tydzień kliniki',
   sConf:'potwierdzone sesje',sHrs:'godzin zarezerwowanych na obiektach',sOpen:'dni bez obiektu',
   ok:'Potwierdzone',tbd:'Szukamy obiektu',h:'godz.',
   dows:['Sobota','Niedziela','Poniedziałek','Wtorek','Środa'],mon:'sty',
@@ -154,8 +189,43 @@ function render(){
    `<article class="card"><h2>${esc(t('v2'))}</h2><div class="when">${esc(t('use2'))}</div><ul class="facts">${fact('kType',t('t2'))}${fact('kSurf',t('s2'),1)}${fact('kAddr',t('addrTodo'),1)}</ul></article>`;
   document.getElementById('openL').innerHTML=t('open').map(x=>`<li>${esc(x)}</li>`).join('');
 }
-document.querySelector('.lang').addEventListener('click',e=>{const l=e.target.dataset.l;if(!l)return;L=l;try{localStorage.setItem('pbm-lang',l)}catch(_){}render()});
-render();
+
+const AIR={lat:52.1667,lon:20.9679},ARENA={lat:52.1642414,lon:21.0325844};
+const HOT=[
+ {n:'Warsaw Plaza Hotel',st:4,a:'ul. Łączyny 5, 02-820 Warszawa',lat:52.1573225,lon:21.0019341,c:'#c8102e',bk:'https://www.booking.com/Share-h8hepw',air:['6','3.3','18'],ar:['10','5.0','32']},
+ {n:'Arche Hotel Puławska Residence',st:3,a:'ul. Puławska 361, 02-801 Warszawa',lat:52.1514222,lon:21.0184207,c:'#e0721d',bk:'https://www.booking.com/Share-UgVfWz',air:['10','5.2','18'],ar:['8','2.7','22']},
+ {n:'Vienna House by Wyndham Mokotów',st:4,a:'ul. Postępu 4, 02-676 Warszawa',lat:52.173527,lon:20.994252,c:'#2e6f8e',bk:'https://www.booking.com/Share-dwNQvP',air:['6','2.9','27'],ar:['10','4.4','29']},
+ {n:'Four Points by Sheraton Warsaw Mokotów',st:4,a:'ul. Suwak 7B, 02-676 Warszawa',lat:52.185122,lon:20.9883909,c:'#7b3fb3',bk:'https://www.booking.com/Share-bNv94C',air:['9','4.5','17'],ar:['12','5.8','38']}
+];
+let selH=0;
+const PX=p=>[((p.lon-20.952)*Math.cos(52.17*Math.PI/180)*10000+20).toFixed(1),((52.196-p.lat)*10000+10).toFixed(1)];
+const gmd=(o,d)=>`https://www.google.com/maps/dir/${o.lat},${o.lon}/${d.lat},${d.lon}`;
+const num=v=>L==='pl'?String(v).replace('.',','):v;
+function tmap(){
+  const [ax,ay]=PX(AIR),[rx,ry]=PX(ARENA);let g='';
+  // scale bar 1 km
+  const k=Math.cos(52.17*Math.PI/180)*10000/ (111.32*Math.cos(52.17*Math.PI/180));
+  const one=k; g+=`<g transform="translate(24 500)"><line x1="0" y1="0" x2="${one.toFixed(1)}" y2="0" stroke="var(--ink)" stroke-width="3"/><line x1="0" y1="-5" x2="0" y2="5" stroke="var(--ink)" stroke-width="2"/><line x1="${one.toFixed(1)}" y1="-5" x2="${one.toFixed(1)}" y2="5" stroke="var(--ink)" stroke-width="2"/><text x="${(one/2).toFixed(1)}" y="-8" text-anchor="middle">1 km</text></g>`;
+  HOT.forEach((h,i)=>{const [x,y]=PX(h),on=i===selH,op=on?1:.18,w=on?4:2.5;
+    g+=`<line x1="${ax}" y1="${ay}" x2="${x}" y2="${y}" stroke="${h.c}" stroke-width="${w}" stroke-dasharray="2 7" stroke-linecap="round" opacity="${op}"/>`;
+    g+=`<line x1="${x}" y1="${y}" x2="${rx}" y2="${ry}" stroke="${h.c}" stroke-width="${w}" opacity="${op}"/>`;});
+  // labels on selected legs
+  const h=HOT[selH],[hx,hy]=PX(h);
+  const lab=(x1,y1,x2,y2,t1,t2,dy)=>{const fs=innerWidth<600?16:12.5;const mx=(+x1+ +x2)/2,my=(+y1+ +y2)/2+dy*(fs/12.5)-(fs>13?fs*.6:0);return `<text class="leg" x="${mx}" y="${my}" text-anchor="middle" style="fill:${h.c}">${esc(t1)}</text><text class="leg" x="${mx}" y="${my+fs*1.2}" text-anchor="middle" style="fill:${h.c}">${esc(t2)}</text>`};
+  g+=lab(ax,ay,hx,hy,`${t('car')} ${h.air[0]} ${t('min')} · ${num(h.air[1])} ${t('km')}`,`${t('pt')} ${h.air[2]} ${t('min')}`,-14);
+  g+=lab(hx,hy,rx,ry,`${t('car')} ${h.ar[0]} ${t('min')} · ${num(h.ar[1])} ${t('km')}`,`${t('pt')} ${h.ar[2]} ${t('min')}`,-14);
+  // points
+  HOT.forEach((h2,i)=>{const [x,y]=PX(h2);g+=`<g class="h" data-h="${i}"><circle cx="${x}" cy="${y}" r="${i===selH?10:8}" fill="${h2.c}" stroke="#fff" stroke-width="2.5"/><text x="${i===1?+x+14:x}" y="${(+y+ (i===3||i===2?-15:24)).toFixed(1)}" text-anchor="${i===1?'end':'middle'}" class="${i===selH?'sel':''}">${esc(h2.n.replace(' by Wyndham','').replace(' by Sheraton Warsaw',''))}</text></g>`});
+  g+=`<g><rect x="${ax-11}" y="${ay-11}" width="22" height="22" rx="5" fill="#4a5560"/><path transform="translate(${ax},${ay}) rotate(45) scale(.7)" d="M0,-11L2,-3L10,2L10,4L2,1.5L1.5,7L4,9L4,10.5L0,9.5L-4,10.5L-4,9L-1.5,7L-2,1.5L-10,4L-10,2L-2,-3Z" fill="#fff"/><text x="${ax-14}" y="${ay-18}" text-anchor="start">${esc(t('trAir'))}</text></g>`;
+  g+=`<g><rect x="${rx-12}" y="${ry-12}" width="24" height="24" rx="12" fill="var(--ok)" stroke="#fff" stroke-width="2.5"/><path transform="translate(${rx-7},${ry-6})" d="M0,10 Q7,-4 14,10" fill="none" stroke="#fff" stroke-width="2"/><text x="${rx+14}" y="${ry-20}" text-anchor="end">${esc(t('trArena'))}</text></g>`;
+  document.getElementById('tsvg').innerHTML=g;
+  document.getElementById('hotels').innerHTML=HOT.map((h,i)=>`<button type="button" class="hc" style="--hc:${h.c}" data-h="${i}" aria-pressed="${i===selH}"><h3><i></i>${esc(h.n)} <small style="font-size:14px;color:var(--mut)">${'★'.repeat(h.st)}</small></h3><div class="addr">${esc(h.a)}</div><div class="rows"><span></span><span class="lbl">${t('car')}</span><span class="lbl">${t('pt')}</span><span class="lbl">${t('fromAir')}</span><b>${h.air[0]} ${t('min')} · ${num(h.air[1])} ${t('km')}</b><b>${h.air[2]} ${t('min')}</b><span class="lbl">${t('toArena')}</span><b>${h.ar[0]} ${t('min')} · ${num(h.ar[1])} ${t('km')}</b><b>${h.ar[2]} ${t('min')}</b></div><div class="hl"><a href="${h.bk}" target="_blank" rel="noopener">${t('book')}</a><a href="${gmd(AIR,h)}" target="_blank" rel="noopener">${t('gm1')}</a><a href="${gmd(h,ARENA)}" target="_blank" rel="noopener">${t('gm2')}</a></div></button>`).join('');
+}
+document.getElementById('hotels').addEventListener('click',e=>{if(e.target.closest('a'))return;const b=e.target.closest('.hc');if(b){selH=+b.dataset.h;tmap()}});
+document.getElementById('tsvg').addEventListener('click',e=>{const g=e.target.closest('.h');if(g){selH=+g.dataset.h;tmap()}});
+document.querySelector('.lang').addEventListener('click',e=>{const l=e.target.dataset.l;if(!l)return;L=l;try{localStorage.setItem('pbm-lang',l)}catch(_){}render();tmap()});
+addEventListener('resize',()=>tmap());
+render();tmap();
 }
 </script>
 </body>
