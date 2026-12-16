@@ -71,7 +71,7 @@ header .sub{font-size:20px;margin-top:6px;font-weight:500}
 .facts li{display:flex;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}
 .facts .k{flex:0 0 7.5em;color:var(--mut);font-size:14px}
 .facts .v{font-weight:600}
-.todo{color:var(--red);font-weight:600}
+.todo{color:var(--red);font-weight:600}.warn{display:inline-block;background:#f6c344;color:#141414;padding:1px 8px;border-radius:6px}
 .fig{margin-top:14px}
 .fig svg{width:100%;height:auto;display:block}
 .fig figcaption{font-size:13px;color:var(--mut);margin-top:6px}
@@ -100,26 +100,26 @@ const T={
   ok:'Confirmed',tbd:'Venue to be found',h:'h',
   dows:['Saturday','Sunday','Monday','Tuesday','Wednesday'],mon:'Jan',
   v1:'Arena Futbolu Ursynów',v2:'Warsaw Dragons training hall',
-  kType:'Type',kSurf:'Surface',kSize:'Field space',kArea:'Area',kAddr:'Address',kUse:'Booked',
+  kType:'Type',kSurf:'Surface',kShoe:'Footwear',shoe1:'Turf shoes only',addr1:'ul. Koncertowa 4, Warsaw (Ursynów)',kSize:'Field space',kArea:'Area',kAddr:'Address',kUse:'Booked',
   t1:'Air-supported dome (“bubble”)',s1:'Artificial turf',z1:'One sector, 28 × 48 m',use1:'Sunday 24 January, 14:00–20:00',
   t2:'Indoor hall – where Warsaw Dragons train',s2:'to be added',use2:'Monday 25 January, 19:30–21:00',
   addrTodo:'to be added',
   cap1:'The 28 × 48 m sector drawn to scale, with a 1 m grid.',
   openH:'Still to arrange',
-  open:['Venues for Saturday 23, Tuesday 26 and Wednesday 27 January','Name and address of the Warsaw Dragons hall','Address of Arena Futbolu Ursynów'],
+  open:['Venues for Saturday 23, Tuesday 26 and Wednesday 27 January','Name and address of the Warsaw Dragons hall'],
   note:'Status as of 16 December 2026. Times are local (CET).'},
  pl:{back:'← Mapa polskiego baseballu',h1:'Coaching Clinic',sub:'Warszawa · 23–27 stycznia 2027',weekH:'Tydzień kliniki',
   sConf:'potwierdzone sesje',sHrs:'godzin zarezerwowanych na obiektach',sOpen:'dni bez obiektu',
   ok:'Potwierdzone',tbd:'Szukamy obiektu',h:'godz.',
   dows:['Sobota','Niedziela','Poniedziałek','Wtorek','Środa'],mon:'sty',
   v1:'Arena Futbolu Ursynów',v2:'Hala treningowa Warsaw Dragons',
-  kType:'Rodzaj',kSurf:'Nawierzchnia',kSize:'Powierzchnia',kArea:'Pole',kAddr:'Adres',kUse:'Rezerwacja',
+  kType:'Rodzaj',kSurf:'Nawierzchnia',kShoe:'Obuwie',shoe1:'Tylko buty typu turf',addr1:'ul. Koncertowa 4, Warszawa (Ursynów)',kSize:'Powierzchnia',kArea:'Pole',kAddr:'Adres',kUse:'Rezerwacja',
   t1:'Hala pneumatyczna („balon”)',s1:'Sztuczna trawa',z1:'Jeden sektor, 28 × 48 m',use1:'Niedziela 24 stycznia, 14:00–20:00',
   t2:'Hala – tu trenują Warsaw Dragons',s2:'do uzupełnienia',use2:'Poniedziałek 25 stycznia, 19:30–21:00',
   addrTodo:'do uzupełnienia',
   cap1:'Sektor 28 × 48 m w skali, siatka co 1 m.',
   openH:'Do ustalenia',
-  open:['Obiekty na sobotę 23, wtorek 26 i środę 27 stycznia','Nazwa i adres hali Warsaw Dragons','Adres Areny Futbolu Ursynów'],
+  open:['Obiekty na sobotę 23, wtorek 26 i środę 27 stycznia','Nazwa i adres hali Warsaw Dragons'],
   note:'Stan na 16 grudnia 2026. Godziny czasu lokalnego.'}
 };
 const DAYS=[
@@ -148,9 +148,9 @@ function render(){
   const conf=DAYS.filter(d=>d.v),tot=conf.reduce((s,d)=>s+hrs(d.from,d.to),0);
   document.getElementById('status').innerHTML=`<span><b>${conf.length}</b>${t('sConf')}</span><span><b>${fmtH(tot)}</b>${t('sHrs')}</span><span><b>${DAYS.length-conf.length}</b>${t('sOpen')}</span>`;
   document.getElementById('week').innerHTML=DAYS.map((d,i)=>{const ok=!!d.v;return `<div class="day${ok?' ok':''}"><div class="dhead"><div class="dname">${t('dows')[i]}</div><div class="dnum">${d.d}</div><div class="dname">${t('mon')} 2027</div></div>${ok?`<div class="time">${d.from}–${d.to}</div><div class="dur">${fmtH(hrs(d.from,d.to))} ${t('h')}</div><div class="venue">${esc(t(d.v))}</div><span class="pill ok">${t('ok')}</span>`:`<span class="pill tbd">${t('tbd')}</span>`}</div>`}).join('');
-  const fact=(k,v,todo)=>`<li><span class="k">${t(k)}</span><span class="v${todo?' todo':''}">${esc(v)}</span></li>`;
+  const fact=(k,v,todo)=>`<li><span class="k">${t(k)}</span><span class="v${todo===1?' todo':todo===2?' warn':''}">${esc(v)}</span></li>`;
   document.getElementById('venues').innerHTML=
-   `<article class="card"><h2>${esc(t('v1'))}</h2><div class="when">${esc(t('use1'))}</div><ul class="facts">${fact('kType',t('t1'))}${fact('kSurf',t('s1'))}${fact('kSize',t('z1'))}${fact('kArea',(L==='pl'?'1 344':'1,344')+' m²')}${fact('kAddr',t('addrTodo'),1)}</ul><figure class="fig">${field()}<figcaption>${esc(t('cap1'))}</figcaption></figure></article>`+
+   `<article class="card"><h2>${esc(t('v1'))}</h2><div class="when">${esc(t('use1'))}</div><ul class="facts">${fact('kType',t('t1'))}${fact('kSurf',t('s1'))}${fact('kShoe',t('shoe1'),2)}${fact('kSize',t('z1'))}${fact('kArea',(L==='pl'?'1 344':'1,344')+' m²')}${fact('kAddr',t('addr1'))}</ul><figure class="fig">${field()}<figcaption>${esc(t('cap1'))}</figcaption></figure></article>`+
    `<article class="card"><h2>${esc(t('v2'))}</h2><div class="when">${esc(t('use2'))}</div><ul class="facts">${fact('kType',t('t2'))}${fact('kSurf',t('s2'),1)}${fact('kAddr',t('addrTodo'),1)}</ul></article>`;
   document.getElementById('openL').innerHTML=t('open').map(x=>`<li>${esc(x)}</li>`).join('');
 }
